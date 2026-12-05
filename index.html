@@ -205,6 +205,22 @@
   .match.fresh .link i { transform-origin: left; animation: draw .8s ease-out; }
   @keyframes draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
+  /* ---------- Nhãn đội và gán tay ---------- */
+  .tag { flex: none; font-family: var(--display); font-weight: 800; font-size: .75rem; padding: 2px 8px; border-radius: 999px; background: rgba(255,197,49,.14); color: var(--gold); border: 1px solid rgba(255,197,49,.3); }
+  .assign { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .assign h3 { font-family: var(--display); font-size: 1rem; margin: 0 0 4px; }
+  .assign p { color: var(--muted); font-size: .9rem; margin: 0 0 12px; }
+  .arow { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) auto; gap: 8px; align-items: center; }
+  .arow span { color: var(--muted); font-weight: 700; }
+  select {
+    width: 100%; min-width: 0; font: inherit; font-size: .95rem; color: var(--ink);
+    padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(6, 8, 20, .85);
+  }
+  select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(91,140,255,.22); }
+  .arow button { padding: 10px 16px; border: 0; border-radius: 12px; font-weight: 700; background: var(--gold); color: #2a1500; }
+  .arow button:disabled { opacity: .5; cursor: not-allowed; }
+  @media (max-width: 480px) { .arow { grid-template-columns: 1fr; } .arow span { display: none; } }
+
   /* ---------- Lịch thi đấu ---------- */
   .locked {
     display: flex; gap: 14px; align-items: center; padding: 16px; border-radius: 16px;
@@ -422,6 +438,16 @@
     <div class="bar"><i id="barFill"></i></div>
     <div class="count" id="count"></div>
     <ul class="board" id="board"></ul>
+    <div class="assign" id="assignBox" hidden>
+      <h3>Gán tay</h3>
+      <p>Không muốn bốc random thì chọn sẵn ai đi với ai ở đây.</p>
+      <div class="arow">
+        <select id="asCap" aria-label="Chọn đội trưởng"></select>
+        <span>&amp;</span>
+        <select id="asMem" aria-label="Chọn thành viên"></select>
+        <button id="asBtn">Gán</button>
+      </div>
+    </div>
   </section>
 
   <section class="glass" id="fixturesSec">
@@ -445,7 +471,7 @@
   </section>
 
   <footer>
-    Kết quả được chọn ngẫu nhiên trên máy chủ, không ai can thiệp được.<br>
+    Bốc thăm được chọn ngẫu nhiên trên máy chủ, không ai can thiệp được.<br>
     © 2026 Web designed by Nguyennvp.
   </footer>
 </main>
@@ -518,13 +544,22 @@
     const w = (name || "?").trim().split(/\s+/);
     return (w[w.length - 1][0] || "?").toUpperCase();
   };
+  // Tên đội theo thứ tự đội trưởng trong danh sách: A, B, C, D, M (thêm người thì đi tiếp E, F, G…)
+  const TEAM_LABELS = ["A", "B", "C", "D", "M"];
+  const EXTRA_LABELS = "EFGHIJKLNOPQRSTUVWXYZ".split("").filter((x) => !TEAM_LABELS.includes(x));
+  const labelOf = (captainId) => {
+    const i = captains.findIndex((c) => c.id === captainId);
+    if (i < 0) return "?";
+    return i < TEAM_LABELS.length ? TEAM_LABELS[i] : (EXTRA_LABELS[i - TEAM_LABELS.length] || String(i + 1));
+  };
+  const teamName = (captainId) => "Đội " + labelOf(captainId);
   // Một "đội" = đội trưởng + thành viên bốc được
   const team = (captainId) => {
     const c = captains.find((x) => x.id === captainId);
     const p = pairs.find((x) => x.captain_id === captainId);
-    return { cap: c ? c.name : "?", mem: p ? memberName(p.member_id) : "?" };
+    return { label: teamName(captainId), cap: c ? c.name : "?", mem: p ? memberName(p.member_id) : "?" };
   };
-  const teamText = (id) => { const t = team(id); return t.cap + " & " + t.mem; };
+  const teamText = (id) => { const t = team(id); return t.label + " (" + t.cap + " & " + t.mem + ")"; };
 
   const fmt = (iso) => new Date(iso).toLocaleString("vi-VN", {
     timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit",
@@ -671,7 +706,7 @@
         freshIds.add(pr.captain_id);
         if (pr.captain_id !== ownCaptainId) {
           const cn = (captains.find((x) => x.id === pr.captain_id) || {}).name || "Một đội trưởng";
-          toast(cn + " vừa bốc xong, ghép với " + memberName(pr.member_id) + "!");
+          toast(teamName(pr.captain_id) + ": " + cn + " đã có partner là " + memberName(pr.member_id) + "!");
         }
       });
       if (prevMatchCount === 0 && matches.length > 0) {
@@ -687,7 +722,7 @@
           if (mm.score_a == null) return;
           const now = mm.score_a + ":" + mm.score_b;
           if (prevScores.has(mm.id) && now !== prevScores.get(mm.id)) {
-            toast("Tỉ số mới: " + teamText(mm.team_a) + " " + mm.score_a + " : " + mm.score_b + " " + teamText(mm.team_b));
+            toast("Tỉ số mới: " + teamName(mm.team_a) + " " + mm.score_a + " : " + mm.score_b + " " + teamName(mm.team_b));
           }
         });
       }
@@ -713,6 +748,7 @@
     $("count").textContent = "Đã bốc " + pairs.length + "/" + captains.length +
       (captains.length && pairs.length === captains.length ? ". Đủ cặp rồi, chia trận thôi!" : "");
 
+    renderAssign();
     const sig = captains.map((c) => c.id + c.name).join(",") + members.map((m) => m.id + m.name).join(",") + "|" + pairs.map((p) => p.captain_id + ":" + p.member_id).join(",");
     if (sig === boardSig) return;
     const first = boardSig === "";
@@ -728,7 +764,8 @@
 
       const left = document.createElement("div"); left.className = "side";
       const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = c.name;
-      left.append(avatar(initial(c.name), "c" + (idx % 4)), nm);
+      const av = avatar(labelOf(c.id), "c" + (idx % 4)); av.title = teamName(c.id);
+      left.append(av, nm);
 
       const link = document.createElement("span"); link.className = "link";
       link.appendChild(document.createElement("i"));
@@ -747,6 +784,57 @@
       board.appendChild(li);
     });
     freshIds.clear();
+  }
+
+  /* ---------- Gán tay: chọn sẵn đội trưởng đi với thành viên nào ---------- */
+  let assignSig = "", assigning = false;
+  function renderAssign() {
+    const freeCaps = captains.filter((c) => !hasDrawn(c.id));
+    const usedMem = new Set(pairs.map((p) => p.member_id));
+    const freeMems = members.filter((m) => !usedMem.has(m.id));
+    const box = $("assignBox");
+    box.hidden = !(freeCaps.length && freeMems.length);
+    const sig = freeCaps.map((c) => c.id + ":" + c.name).join(",") + "|" + freeMems.map((m) => m.id + ":" + m.name).join(",");
+    if (sig === assignSig) return;
+    assignSig = sig;
+    const fillSel = (sel, list, text, ph) => {
+      const keep = sel.value;
+      sel.innerHTML = "";
+      const o0 = document.createElement("option"); o0.value = ""; o0.textContent = ph; sel.appendChild(o0);
+      list.forEach((x) => {
+        const o = document.createElement("option");
+        o.value = String(x.id); o.textContent = text(x);
+        sel.appendChild(o);
+      });
+      if ([...sel.options].some((o) => o.value === keep)) sel.value = keep;
+    };
+    fillSel($("asCap"), freeCaps, (c) => teamName(c.id) + " · " + c.name, "Chọn đội trưởng");
+    fillSel($("asMem"), freeMems, (m) => m.name, "Chọn thành viên");
+  }
+
+  async function assignPartner() {
+    if (assigning || drawing || !db) return;
+    const capId = Number($("asCap").value), memId = Number($("asMem").value);
+    if (!capId || !memId) { toast("Chọn đủ đội trưởng và thành viên đã nha.", "⚠️"); return; }
+    const cap = captains.find((c) => c.id === capId), mem = members.find((m) => m.id === memId);
+    if (!cap || !mem) return;
+    const ok = await askModal("Gán " + cap.name + " với " + mem.name + "?",
+      teamName(cap.id) + " sẽ là " + cap.name + " & " + mem.name + ". Gán xong là chốt, muốn đổi thì Reset bốc thăm.",
+      "Gán luôn", "Thôi");
+    if (!ok) return;
+    assigning = true; $("asBtn").disabled = true;
+    const { data, error } = await db.rpc("assign_partner", { p_captain_id: capId, p_member_id: memId });
+    assigning = false; $("asBtn").disabled = false;
+    if (error || !data) {
+      console.error("assign_partner:", error);
+      toast("Không gán được. Đã chạy file SQL tạo hàm assign_partner chưa?", "⚠️");
+      return;
+    }
+    if (!data.ok) { toast(data.error, "⚠️"); return; }
+    ownCaptainId = capId; // khỏi hiện thêm thông báo trùng khi tải lại
+    toast(teamName(capId) + ": " + data.captain_name + " & " + data.member_name, "✅");
+    if (data.complete) showMsg("Đủ cặp rồi! Trận đã được chia, xem lịch thi đấu bên dưới nha.", "ok");
+    await load();
   }
 
   /* ---------- Lịch thi đấu ---------- */
@@ -823,8 +911,8 @@
     const t = team(id);
     const el = document.createElement("div");
     el.className = "tn " + side + (win ? " win" : "");
-    const b = document.createElement("b"); b.textContent = t.cap;
-    const i = document.createElement("i"); i.textContent = "& " + t.mem;
+    const b = document.createElement("b"); b.textContent = t.label;
+    const i = document.createElement("i"); i.textContent = t.cap + " & " + t.mem;
     el.append(b, i);
     return el;
   }
@@ -982,8 +1070,8 @@
         st.className = "pstep p" + (k + 1);
         if (k === 0) { const cr = document.createElement("div"); cr.className = "crown"; cr.textContent = "👑"; st.appendChild(cr); }
         const who = document.createElement("div"); who.className = "who";
-        who.textContent = t.cap;
-        const sp = document.createElement("span"); sp.textContent = "& " + t.mem;
+        who.textContent = t.label;
+        const sp = document.createElement("span"); sp.textContent = t.cap + " & " + t.mem;
         who.appendChild(sp);
         const pts = document.createElement("div"); pts.className = "pts";
         pts.textContent = fr ? ["Vô địch", "Hạng nhì", "Hạng ba"][k] : ptsOf(id) + " điểm";
@@ -1013,8 +1101,8 @@
         const td = document.createElement("td");
         if (cls) td.className = cls;
         if (cls === "tm") {
-          const b = document.createElement("b"); b.textContent = t.cap;
-          const sm = document.createElement("i"); sm.textContent = " & " + t.mem;
+          const b = document.createElement("b"); b.textContent = t.label;
+          const sm = document.createElement("i"); sm.textContent = " · " + t.cap + " & " + t.mem;
           td.append(b, sm);
         } else td.textContent = text;
         tr.appendChild(td);
@@ -1050,7 +1138,8 @@
         const li = document.createElement("li");
         li.className = "rp" + (newRoster.has(kind + x.id) ? " new" : "");
         const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = x.name;
-        li.append(avatar(initial(x.name), colorOf(i)), nm);
+        li.append(avatar(kind === "captain" ? labelOf(x.id) : initial(x.name), colorOf(i)), nm);
+        if (kind === "captain") { const tg = document.createElement("span"); tg.className = "tag"; tg.textContent = teamName(x.id); li.appendChild(tg); }
         if (!locked) {
           const rm = document.createElement("button");
           rm.className = "rm"; rm.textContent = "×"; rm.title = "Xóa " + x.name;
@@ -1295,7 +1384,7 @@
     }
 
     // Quay tên, chậm dần rồi dừng đúng người được chọn
-    line.textContent = "Partner định mệnh của " + res.captain_name + " là…";
+    line.textContent = "Partner định mệnh của " + res.captain_name + " (" + teamName(cap.id) + ") là…";
     const pool = members.map((m) => m.name);
     let i = Math.floor(Math.random() * Math.max(pool.length, 1)), delay = 70;
     while (pool.length && delay < 480) {
@@ -1353,6 +1442,7 @@
   $("name").addEventListener("input", () => { showMsg(""); updateButton(); });
   $("name").addEventListener("keydown", (e) => { if (e.key === "Enter") onDraw(); });
   $("drawBtn").addEventListener("click", onDraw);
+  $("asBtn").addEventListener("click", assignPartner);
 
   // Ánh sáng chạy theo con trỏ trên thẻ kính
   document.querySelectorAll(".glass").forEach((el) => {
