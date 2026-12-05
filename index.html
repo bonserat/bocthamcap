@@ -131,19 +131,23 @@
   }
 
   /* ---------- Người chơi ---------- */
-  ul.plist { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  ul.plist { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: 1fr; gap: 8px; }
   .rp { display: flex; align-items: center; gap: 10px; padding: 7px 8px 7px 7px; border-radius: 14px; background: rgba(255,255,255,.035); border: 1px solid var(--line); min-width: 0; }
   .rp .av { width: 32px; height: 32px; border-radius: 10px; font-size: .9rem; }
   .rp .nm { flex: 1; min-width: 0; font-size: .95rem; }
   .rp.new { animation: rise .45s cubic-bezier(.2,.8,.2,1) both; }
   .rp.in { opacity: .6; }
   .tag { flex: none; font-family: var(--display); font-weight: 800; font-size: .75rem; padding: 2px 8px; border-radius: 999px; background: rgba(255,197,49,.14); color: var(--gold); border: 1px solid rgba(255,197,49,.3); }
-  button.rm { flex: none; width: 28px; height: 28px; border-radius: 9px; border: 0; background: transparent; color: var(--muted); font-size: 1.1rem; line-height: 1; }
+  button.rm, button.ed { flex: none; width: 28px; height: 28px; border-radius: 9px; border: 0; background: transparent; color: var(--muted); font-size: 1.1rem; line-height: 1; }
+  button.ed { font-size: .95rem; }
   button.rm:hover { background: rgba(255,122,122,.15); color: var(--err); }
+  button.ed:hover { background: rgba(91,140,255,.15); color: var(--ink); }
+  button.ed.ok { color: var(--ok); }
+  .rp.editing { grid-column: 1 / -1; border-color: var(--blue); }
+  .rp.editing input { flex: 1; padding: 6px 10px; font-size: .95rem; border-radius: 10px; }
   .radd { display: flex; gap: 6px; }
   .radd button { flex: none; padding: 0 16px; border: 0; border-radius: 12px; font-weight: 700; background: var(--blue); color: #06122b; }
   .rwarn { margin: 12px 0 0; font-size: .9rem; color: var(--amber); }
-  @media (max-width: 480px) { ul.plist { grid-template-columns: 1fr; } }
 
   /* ---------- Chia đội ---------- */
   .bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
@@ -152,7 +156,7 @@
 
   ul.board { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
   .match {
-    display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 12px;
+    display: grid; grid-template-columns: auto auto minmax(0, 1fr) 28px; align-items: center; gap: 12px;
     padding: 12px 14px; border-radius: 18px;
     background: rgba(255,255,255,.035); border: 1px solid var(--line);
     transition: transform .2s, border-color .2s, background .2s;
@@ -593,35 +597,69 @@
     $("plWarn").hidden = !(short > 0 && teams.length < LABELS.length);
     $("plWarn").textContent = short > 0 ? "5 đội cần 10 người, còn thiếu " + short + " người." : "";
 
-    const sig = players.map((p) => p.id + ":" + p.name + ":" + ((teamOfPlayer(p.id) || {}).label || "")).join(",");
+    if (editingId && !players.some((p) => p.id === editingId)) editingId = null;
+    const sig = players.map((p) => p.id + ":" + p.name + ":" + ((teamOfPlayer(p.id) || {}).label || "")).join(",") + "#" + editingId;
     if (sig === plSig) return;
     plSig = sig;
     const ul = $("plList");
     ul.innerHTML = "";
+    const iconBtn = (cls, text, title, fn) => {
+      const b = document.createElement("button");
+      b.className = cls; b.textContent = text; b.title = title;
+      b.setAttribute("aria-label", title); b.onclick = fn;
+      return b;
+    };
+    let focusEl = null;
     players.forEach((p) => {
       const tm = teamOfPlayer(p.id);
       const li = document.createElement("li");
-      li.className = "rp" + (newPlayers.has(p.id) ? " new" : "");
-      const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = p.name;
-      li.append(avatar(initial(p.name), tm ? colorOf(tm.label) : "gold"), nm);
-      if (tm) {
-        const tg = document.createElement("span"); tg.className = "tag"; tg.textContent = "Đội " + tm.label;
-        li.appendChild(tg);
+      li.className = "rp" + (newPlayers.has(p.id) ? " new" : "") + (p.id === editingId ? " editing" : "");
+      li.appendChild(avatar(initial(p.name), tm ? colorOf(tm.label) : "gold"));
+      if (p.id === editingId) {
+        const inp = document.createElement("input");
+        inp.type = "text"; inp.maxLength = 40; inp.autocomplete = "off";
+        inp.value = editDraft; inp.setAttribute("aria-label", "Tên mới của " + p.name);
+        inp.addEventListener("input", () => { editDraft = inp.value; });
+        const save = () => renamePlayer(p, inp.value);
+        inp.addEventListener("keydown", (e) => { if (e.key === "Enter") save(); if (e.key === "Escape") stopEditName(); });
+        li.append(inp, iconBtn("ed ok", "✓", "Lưu tên", save), iconBtn("rm", "×", "Hủy sửa", stopEditName));
+        focusEl = inp;
       } else {
-        const rm = document.createElement("button");
-        rm.className = "rm"; rm.textContent = "×"; rm.title = "Xóa " + p.name;
-        rm.setAttribute("aria-label", "Xóa " + p.name);
-        rm.onclick = () => removePlayer(p);
-        li.appendChild(rm);
+        const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = p.name;
+        li.appendChild(nm);
+        if (tm) { const tg = document.createElement("span"); tg.className = "tag"; tg.textContent = "Đội " + tm.label; li.appendChild(tg); }
+        li.append(iconBtn("ed", "✎", "Sửa tên " + p.name, () => startEditName(p)),
+                  iconBtn("rm", "×", "Xóa " + p.name, () => removePlayer(p)));
       }
       ul.appendChild(li);
     });
     newPlayers.clear();
+    if (focusEl && document.activeElement !== focusEl) { focusEl.focus(); focusEl.select(); }
     void free;
   }
 
+  /* ---------- Sửa tên người chơi ---------- */
+  let editingId = null, editDraft = "";
+  function startEditName(p) { editingId = p.id; editDraft = p.name; renderPlayers(); }
+  function stopEditName() { editingId = null; editDraft = ""; renderPlayers(); }
+  async function renamePlayer(p, value) {
+    const name = (value || "").trim().replace(/\s+/g, " ");
+    if (!name) { toast("Tên không được để trống.", "⚠️"); return; }
+    if (name === p.name) { stopEditName(); return; }
+    const { data, error } = await db.rpc("bt_rename_player", { p_id: p.id, p_name: name });
+    if (error || !data) { toast("Không sửa được. Đã chạy lại file setup_giai_dau.sql chưa?", "⚠️"); return; }
+    if (!data.ok) { toast(data.error, "⚠️"); return; }
+    editingId = null; editDraft = "";
+    toast("Đã đổi tên " + p.name + " thành " + data.name + ".", "✅");
+    plSig = ""; teamSig = ""; fxSig = ""; stSig = "";
+    await load();
+  }
+
+  const nextLabel = () => LABELS.find((l) => !teamByLabel(l)) || null;
+
   function renderTeams() {
     const n = teams.length;
+    const next = nextLabel();
     $("barFill").style.width = Math.round((n / LABELS.length) * 100) + "%";
     $("count").textContent = "Đã gán " + n + "/" + LABELS.length + " đội" + (n === LABELS.length ? ". Đủ đội rồi, lịch thi đấu ở bên dưới!" : "");
 
@@ -634,13 +672,20 @@
       LABELS.forEach((l, i) => {
         const t = teamByLabel(l);
         const li = document.createElement("li");
-        li.className = "match" + (t && freshTeams.has(t.id) ? " fresh" : "") + (!t && i === n ? " next" : "") + (first ? " enter" : "");
+        li.className = "match" + (t && freshTeams.has(t.id) ? " fresh" : "") + (l === next ? " next" : "") + (first ? " enter" : "");
         li.style.setProperty("--i", i);
         const tl = document.createElement("span"); tl.className = "tl"; tl.textContent = "Đội " + l;
         const nm = document.createElement("span");
         if (t) { nm.className = "nm got"; nm.textContent = duo(t); }
-        else { nm.className = "nm wait"; nm.textContent = i === n ? "Đang chờ gán" : "Chưa gán"; }
+        else { nm.className = "nm wait"; nm.textContent = l === next ? "Đang chờ gán" : "Chưa gán"; }
         li.append(avatar(l, t ? colorOf(l) : "empty"), tl, nm);
+        if (t) {
+          const rm = document.createElement("button");
+          rm.className = "rm"; rm.textContent = "×"; rm.title = "Xóa cặp Đội " + l;
+          rm.setAttribute("aria-label", "Xóa cặp Đội " + l);
+          rm.onclick = () => deleteTeam(t);
+          li.appendChild(rm);
+        }
         board.appendChild(li);
       });
       freshTeams.clear();
@@ -649,9 +694,8 @@
     // Ô gán đội tiếp theo
     const box = $("assignBox");
     const free = players.filter((p) => !teamOfPlayer(p.id));
-    box.hidden = n >= LABELS.length;
+    box.hidden = !next;
     if (!box.hidden) {
-      const next = LABELS[n];
       $("asTitle").innerHTML = "Gán vào <b></b>";
       $("asTitle").querySelector("b").textContent = "Đội " + next;
       $("asBtn").textContent = "Gán Đội " + next;
@@ -676,12 +720,12 @@
       }
     }
 
-    // Gỡ đội gán nhầm
     const tools = $("teamTools");
     tools.innerHTML = "";
-    if (n && !games.some(isPlayed)) {
-      const last = teams[teams.length - 1];
-      tools.appendChild(linkBtn("↶ Gỡ Đội " + last.label + " (gán nhầm)", undoTeam));
+    if (n) {
+      const p = document.createElement("p"); p.className = "hint";
+      p.textContent = "Gán sai thì bấm × ở cặp đó để xóa rồi chọn lại.";
+      tools.appendChild(p);
     }
   }
 
@@ -881,7 +925,8 @@
     const id1 = Number($("as1").value), id2 = Number($("as2").value);
     if (!id1 || !id2) { toast("Chọn đủ 2 người đã nha.", "⚠️"); return; }
     if (id1 === id2) { toast("Chọn 2 người khác nhau nha.", "⚠️"); return; }
-    const label = LABELS[teams.length];
+    const label = nextLabel();
+    if (!label) return;
     const names = playerName(id1) + " & " + playerName(id2);
     const ok = await askModal("Gán vào Đội " + label + "?", names + " sẽ là Đội " + label + ".", "Gán luôn", "Thôi");
     if (!ok) return;
@@ -901,17 +946,16 @@
     if (data.complete && !reduce) $("fixturesSec").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  async function undoTeam() {
-    const last = teams[teams.length - 1];
-    if (!last) return;
-    const ok = await askModal("Gỡ Đội " + last.label + "?", duo(last) + " sẽ quay về danh sách chưa có đội." +
-      (games.length ? " Lịch thi đấu cũng tạm xóa, gán lại đủ 5 đội là có lại." : ""), "Gỡ đội", "Thôi");
+  async function deleteTeam(t) {
+    if (games.some(isPlayed)) { toast("Đã có tỉ số rồi. Reset tỉ số trước rồi mới xóa cặp được.", "⚠️"); return; }
+    const ok = await askModal("Xóa cặp Đội " + t.label + "?", duo(t) + " sẽ quay về danh sách chưa có đội. Lần gán tiếp theo sẽ vào Đội " +
+      t.label + "." + (games.length ? " Lịch thi đấu tạm ẩn, gán lại đủ 5 đội là có lại." : ""), "Xóa cặp", "Thôi");
     if (!ok) return;
-    const { data, error } = await db.rpc("bt_undo_team");
-    if (error || !data) { toast("Lỗi kết nối, thử lại nha.", "⚠️"); return; }
+    const { data, error } = await db.rpc("bt_delete_team", { p_team_id: t.id });
+    if (error || !data) { toast("Không xóa được. Đã chạy lại file setup_giai_dau.sql chưa?", "⚠️"); return; }
     if (!data.ok) { toast(data.error, "⚠️"); return; }
     fxSig = ""; teamSig = ""; fxBuilt = false;
-    toast("Đã gỡ Đội " + data.label + ".", "✅");
+    toast("Đã xóa cặp Đội " + data.label + ", chọn lại nha.", "✅");
     await load();
   }
 
@@ -933,7 +977,11 @@
   }
 
   async function removePlayer(p) {
-    const ok = await askModal("Xóa " + p.name + "?", "Xóa khỏi danh sách người chơi.", "Xóa", "Thôi");
+    const tm = teamOfPlayer(p.id);
+    if (tm && games.some(isPlayed)) { toast(p.name + " đang ở Đội " + tm.label + " và đã có tỉ số. Reset tỉ số trước nha.", "⚠️"); return; }
+    const ok = await askModal("Xóa " + p.name + "?", tm
+      ? p.name + " đang ở Đội " + tm.label + ". Xóa thì cặp Đội " + tm.label + " bị gỡ, người còn lại quay về danh sách."
+      : "Xóa khỏi danh sách người chơi.", "Xóa", "Thôi");
     if (!ok) return;
     const { data, error } = await db.rpc("bt_remove_player", { p_id: p.id });
     if (error || !data) { toast("Lỗi kết nối, thử lại nha.", "⚠️"); return; }
