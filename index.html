@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090b16">
 <meta name="color-scheme" content="dark">
-<title>Bốc thăm ghép cặp</title>
+<title>Chia đội & lịch thi đấu</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=Lexend:wght@500;700;800&display=swap" rel="stylesheet">
@@ -51,7 +51,7 @@
   @keyframes drift2 { to { transform: translate(-110px, -70px) scale(1.2); } }
   @keyframes drift3 { to { transform: translate(120px, -90px) scale(1.1); } }
 
-  main { max-width: 600px; margin: 0 auto; padding: 36px 18px 64px; }
+  main { max-width: 640px; margin: 0 auto; padding: 36px 18px 64px; }
   main > * { animation: rise .7s cubic-bezier(.2, .8, .2, 1) both; }
   main > *:nth-child(2) { animation-delay: .08s; }
   main > *:nth-child(3) { animation-delay: .16s; }
@@ -69,28 +69,20 @@
     animation: shine 9s linear infinite;
   }
   @keyframes shine { to { background-position: -220% 0; } }
-  .sub { color: var(--muted); margin: 0; max-width: 46ch; }
+  .sub { color: var(--muted); margin: 0; max-width: 50ch; }
 
-  /* ---------- Trạng thái giờ bốc thăm ---------- */
+  /* ---------- Trạng thái kết nối ---------- */
   .status {
     display: flex; align-items: center; gap: 14px;
     padding: 14px 16px; margin-bottom: 18px; border-radius: 16px;
     background: rgba(255,255,255,.04); border: 1px solid var(--line);
   }
-  .status .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
-  .status.before .dot { background: var(--amber); animation: ping 1.8s ease-out infinite; --ring: 255,154,60; }
-  .status.open .dot   { background: var(--ok);    animation: ping 1.8s ease-out infinite; --ring: 61,220,151; }
+  .status[hidden] { display: none; }
+  .status .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--amber); flex: none; }
   .status.closed .dot { background: var(--err); }
-  @keyframes ping {
-    0% { box-shadow: 0 0 0 0 rgba(var(--ring), .55); }
-    100% { box-shadow: 0 0 0 12px rgba(var(--ring), 0); }
-  }
   .status .stxt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .status .stxt b { font-family: var(--display); font-weight: 700; }
   .status .stxt span { color: var(--muted); font-size: .9rem; }
-  .status .cd { font-family: var(--display); font-weight: 700; font-size: 1.1rem; font-variant-numeric: tabular-nums; text-align: right; }
-  .status.before .cd { color: var(--amber); }
-  .status.open .cd { color: var(--ok); }
 
   /* ---------- Thẻ kính ---------- */
   .glass {
@@ -108,82 +100,72 @@
   .glass:hover::before { opacity: 1; }
   .glass > * { position: relative; }
 
-  label { display: block; font-family: var(--display); font-weight: 500; margin: 0 0 8px; }
-  input {
-    width: 100%; font: inherit; font-size: 1.05rem; color: var(--ink);
-    padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line);
-    background: rgba(6, 8, 20, .65); transition: border-color .2s, box-shadow .2s;
+  input, select {
+    width: 100%; min-width: 0; font: inherit; color: var(--ink);
+    padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line);
+    background: rgba(6, 8, 20, .85); transition: border-color .2s, box-shadow .2s;
   }
   input::placeholder { color: #6c769c; }
-  input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(91,140,255,.22); }
-  button:focus-visible { outline: 3px solid rgba(91,140,255,.7); outline-offset: 3px; }
-  .hint { color: var(--muted); font-size: .92rem; margin-top: 8px; min-height: 1.5em; transition: color .2s; }
-  .hint.ok { color: var(--ok); font-weight: 500; }
-
+  input:focus, select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(91,140,255,.22); }
   button { font: inherit; cursor: pointer; }
-  button.draw {
-    position: relative; overflow: hidden; width: 100%; margin-top: 16px;
-    padding: 16px; border: 0; border-radius: 14px;
-    font-family: var(--display); font-weight: 700; font-size: 1.1rem; color: #24090f;
-    background: linear-gradient(135deg, var(--coral), var(--amber));
-    box-shadow: 0 12px 32px rgba(255, 93, 115, .35);
-    transition: transform .15s, box-shadow .2s;
-  }
-  button.draw:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(255, 93, 115, .45); }
-  button.draw:not(:disabled):active { transform: scale(.98); }
-  button.draw:not(:disabled)::after {
-    content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%;
-    background: linear-gradient(100deg, transparent, rgba(255,255,255,.5), transparent);
-    transform: skewX(-20deg); animation: sheen 3.4s ease-in-out infinite;
-  }
-  @keyframes sheen { 0%, 55% { left: -60%; } 100% { left: 130%; } }
-  button.draw:disabled { background: rgba(255,255,255,.08); color: var(--muted); box-shadow: none; cursor: not-allowed; }
-  .dice { display: inline-block; margin-right: 6px; }
-  button.draw:not(:disabled) .dice { animation: wiggle 3.4s ease-in-out infinite; }
-  @keyframes wiggle {
-    0%, 62%, 100% { transform: rotate(0); }
-    68% { transform: rotate(-20deg); } 74% { transform: rotate(18deg); }
-    80% { transform: rotate(-12deg); } 86% { transform: rotate(8deg); }
-  }
-
-  .msg { margin-top: 14px; font-weight: 500; min-height: 1.5em; }
-  .msg.err { color: var(--err); }
-  .msg.ok { color: var(--ok); }
+  button:focus-visible { outline: 3px solid rgba(91,140,255,.7); outline-offset: 3px; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .hint { color: var(--muted); font-size: .9rem; margin: 0; }
+  .hint.ok { color: var(--ok); font-weight: 500; }
 
   /* ---------- Tiêu đề từng khối ---------- */
   .bh { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
   h2 { font-family: var(--display); font-size: 1.25rem; font-weight: 700; margin: 0; }
   .subt { color: var(--muted); font-size: .92rem; margin: -6px 0 14px; }
   .chip {
-    display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; white-space: nowrap;
     font-size: .85rem; color: var(--muted); background: rgba(255,255,255,.05); border: 1px solid var(--line);
   }
   .chip.ok { color: var(--ok); }
   .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
   .live.on { color: var(--ok); }
   .live.on i { background: var(--ok); animation: ping 1.8s ease-out infinite; --ring: 61,220,151; }
+  @keyframes ping {
+    0% { box-shadow: 0 0 0 0 rgba(var(--ring), .55); }
+    100% { box-shadow: 0 0 0 12px rgba(var(--ring), 0); }
+  }
 
-  /* ---------- Bảng kết quả bốc thăm ---------- */
+  /* ---------- Người chơi ---------- */
+  ul.plist { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .rp { display: flex; align-items: center; gap: 10px; padding: 7px 8px 7px 7px; border-radius: 14px; background: rgba(255,255,255,.035); border: 1px solid var(--line); min-width: 0; }
+  .rp .av { width: 32px; height: 32px; border-radius: 10px; font-size: .9rem; }
+  .rp .nm { flex: 1; min-width: 0; font-size: .95rem; }
+  .rp.new { animation: rise .45s cubic-bezier(.2,.8,.2,1) both; }
+  .rp.in { opacity: .6; }
+  .tag { flex: none; font-family: var(--display); font-weight: 800; font-size: .75rem; padding: 2px 8px; border-radius: 999px; background: rgba(255,197,49,.14); color: var(--gold); border: 1px solid rgba(255,197,49,.3); }
+  button.rm { flex: none; width: 28px; height: 28px; border-radius: 9px; border: 0; background: transparent; color: var(--muted); font-size: 1.1rem; line-height: 1; }
+  button.rm:hover { background: rgba(255,122,122,.15); color: var(--err); }
+  .radd { display: flex; gap: 6px; }
+  .radd button { flex: none; padding: 0 16px; border: 0; border-radius: 12px; font-weight: 700; background: var(--blue); color: #06122b; }
+  .rwarn { margin: 12px 0 0; font-size: .9rem; color: var(--amber); }
+  @media (max-width: 480px) { ul.plist { grid-template-columns: 1fr; } }
+
+  /* ---------- Chia đội ---------- */
   .bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
   .bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--blue), var(--gold)); transition: width .9s cubic-bezier(.2, .8, .2, 1); }
   .count { color: var(--muted); font-size: .92rem; margin: 10px 0 16px; }
 
   ul.board { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
   .match {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px;
+    display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 12px;
     padding: 12px 14px; border-radius: 18px;
     background: rgba(255,255,255,.035); border: 1px solid var(--line);
     transition: transform .2s, border-color .2s, background .2s;
   }
   .match:hover { transform: translateY(-2px); border-color: rgba(255,255,255,.2); background: rgba(255,255,255,.055); }
-  .match.enter { animation: rise .6s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 90ms + 350ms); }
+  .match.next { border: 1.5px dashed rgba(255,197,49,.45); }
+  .match.enter { animation: rise .6s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 90ms + 300ms); }
   .match.fresh { animation: glowcard 2s ease-out; }
   @keyframes glowcard {
     0% { box-shadow: 0 0 0 0 rgba(255,197,49,.7); border-color: var(--gold); transform: scale(1.03); }
     100% { box-shadow: 0 0 0 22px rgba(255,197,49,0); }
   }
-  .side { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .side.p { justify-content: flex-end; }
+  .match .tl { font-family: var(--display); font-weight: 700; white-space: nowrap; }
   .nm { font-family: var(--display); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .nm.wait { color: var(--muted); font-weight: 500; font-family: "Be Vietnam Pro", sans-serif; }
   .nm.got { color: var(--gold); }
@@ -193,71 +175,60 @@
   .c1 { background: linear-gradient(135deg, #5b8cff, #a78bfa); color: #0b0a2b; }
   .c2 { background: linear-gradient(135deg, #38bdf8, #5b8cff); color: #04122b; }
   .c3 { background: linear-gradient(135deg, #a78bfa, #f472b6); color: #1d0a2b; }
+  .c4 { background: linear-gradient(135deg, #ff5d73, #ff9a3c); color: #2a0a10; }
   .av.gold { background: linear-gradient(135deg, var(--gold), var(--amber)); color: #2a1500; }
-  .av.empty { border: 1.5px dashed rgba(255,255,255,.3); color: var(--muted); animation: breathe 2.4s ease-in-out infinite; }
+  .av.empty { background: none; border: 1.5px dashed rgba(255,255,255,.3); color: var(--muted); animation: breathe 2.4s ease-in-out infinite; }
   @keyframes breathe { 50% { opacity: .45; } }
-  .match.fresh .av.gold { animation: popav .7s cubic-bezier(.2, 1.6, .4, 1); }
+  .match.fresh .av { animation: popav .7s cubic-bezier(.2, 1.6, .4, 1); }
   @keyframes popav { from { transform: scale(0) rotate(-40deg); } to { transform: none; } }
 
-  .link { display: flex; align-items: center; }
-  .link i { display: block; width: 34px; height: 2px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.3) 0 4px, transparent 4px 8px); }
-  .match.paired .link i { height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--blue), var(--gold)); }
-  .match.fresh .link i { transform-origin: left; animation: draw .8s ease-out; }
-  @keyframes draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-
-  /* ---------- Nhãn đội và gán tay ---------- */
-  .tag { flex: none; font-family: var(--display); font-weight: 800; font-size: .75rem; padding: 2px 8px; border-radius: 999px; background: rgba(255,197,49,.14); color: var(--gold); border: 1px solid rgba(255,197,49,.3); }
   .assign { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
-  .assign h3 { font-family: var(--display); font-size: 1rem; margin: 0 0 4px; }
+  .assign[hidden] { display: none; }
+  .assign h3 { font-family: var(--display); font-size: 1.05rem; margin: 0 0 4px; }
+  .assign h3 b { color: var(--gold); }
   .assign p { color: var(--muted); font-size: .9rem; margin: 0 0 12px; }
   .arow { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) auto; gap: 8px; align-items: center; }
   .arow span { color: var(--muted); font-weight: 700; }
-  select {
-    width: 100%; min-width: 0; font: inherit; font-size: .95rem; color: var(--ink);
-    padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(6, 8, 20, .85);
-  }
-  select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(91,140,255,.22); }
-  .arow button { padding: 10px 16px; border: 0; border-radius: 12px; font-weight: 700; background: var(--gold); color: #2a1500; }
-  .arow button:disabled { opacity: .5; cursor: not-allowed; }
+  .arow button { padding: 10px 16px; border: 0; border-radius: 12px; font-weight: 700; background: var(--gold); color: #2a1500; white-space: nowrap; }
   @media (max-width: 480px) { .arow { grid-template-columns: 1fr; } .arow span { display: none; } }
 
+  .tools { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; }
+  .tools:empty { display: none; }
+  button.link-btn { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; }
+  button.link-btn:hover { color: var(--ink); }
+  button.link-btn.danger { color: #c98a8a; font-size: .9rem; }
+  button.link-btn.danger:hover { color: var(--err); }
+
   /* ---------- Lịch thi đấu ---------- */
-  .locked {
-    display: flex; gap: 14px; align-items: center; padding: 16px; border-radius: 16px;
-    border: 1.5px dashed rgba(255,255,255,.2); color: var(--muted);
-  }
-  .locked .lk { font-size: 1.8rem; }
-  .locked b { color: var(--ink); font-family: var(--display); display: block; }
-  .rh { font-family: var(--display); font-size: 1rem; font-weight: 700; color: var(--blue); margin: 18px 0 10px; }
+  .rh { font-family: var(--display); font-size: 1rem; font-weight: 700; color: var(--blue); margin: 20px 0 10px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
   .rh:first-child { margin-top: 2px; }
+  .rh .bye { font-family: "Be Vietnam Pro", sans-serif; font-weight: 500; font-size: .88rem; color: var(--muted); }
   .rh.ko { color: var(--gold); }
   ul.fxl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
   .fx {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px;
-    padding: 12px 14px; border-radius: 18px; background: rgba(255,255,255,.035); border: 1px solid var(--line);
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px 10px;
+    padding: 10px 14px 12px; border-radius: 18px; background: rgba(255,255,255,.035); border: 1px solid var(--line);
   }
-  .fx.enter { animation: rise .6s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 90ms); }
+  .fx.enter { animation: rise .6s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 70ms); }
   .fx.played { background: rgba(91,140,255,.07); border-color: rgba(91,140,255,.25); }
   .fx.ko { border-color: rgba(255,197,49,.28); background: rgba(255,197,49,.05); }
-  .kotag { grid-column: 1 / -1; font-family: var(--display); font-weight: 700; font-size: .85rem; color: var(--gold); }
-  .kotag span { color: var(--muted); font-weight: 500; font-family: "Be Vietnam Pro", sans-serif; }
+  .fx.wait { opacity: .75; }
+  .ct { grid-column: 1 / -1; font-family: var(--display); font-weight: 700; font-size: .8rem; color: var(--muted); letter-spacing: .02em; }
+  .ct span { color: var(--gold); }
   .tn { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
   .tn b { font-family: var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tn i { font-style: normal; color: var(--muted); font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tn i { font-style: normal; color: var(--muted); font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tn.b { text-align: right; }
   .tn.win b { color: var(--gold); }
   .sc { font-family: var(--display); font-weight: 800; font-size: 1.5rem; font-variant-numeric: tabular-nums; min-width: 78px; text-align: center; }
   .sc.vs { font-weight: 500; font-size: 1rem; color: var(--muted); }
-  .adm { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; justify-content: center; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .adm { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; justify-content: center; padding-top: 10px; margin-top: 4px; border-top: 1px dashed var(--line); }
   .adm input { width: 70px; text-align: center; padding: 9px; border-radius: 10px; font-family: var(--display); font-weight: 700; }
   .adm button { padding: 10px 18px; border: 0; border-radius: 10px; font-weight: 700; background: var(--blue); color: #06122b; }
+  .konote { color: var(--muted); font-size: .9rem; margin: 10px 0 0; }
 
   .admin { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); display: none; flex-direction: column; gap: 10px; }
-  button.link-btn { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; align-self: flex-start; }
-  button.link-btn:hover { color: var(--ink); }
-  .tools { display: flex; flex-wrap: wrap; gap: 8px 18px; }
-  button.link-btn.danger { color: #c98a8a; font-size: .9rem; }
-  button.link-btn.danger:hover { color: var(--err); }
+  .admin .tools { margin-top: 0; }
 
   /* ---------- Bảng xếp hạng và bục nhận giải ---------- */
   .podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 10px; margin: 6px 0 22px; }
@@ -282,14 +253,16 @@
   .tbl th { color: var(--muted); font-weight: 500; font-size: .85rem; text-align: right; padding: 0 8px 8px; }
   .tbl th:nth-child(1), .tbl th:nth-child(2) { text-align: left; }
   .tbl td { padding: 11px 8px; border-top: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; }
-  .tbl td.rk { text-align: left; width: 44px; font-family: var(--display); font-weight: 800; }
+  .tbl td.rk { text-align: left; width: 36px; font-family: var(--display); font-weight: 800; }
   .tbl td.tm { text-align: left; min-width: 0; }
   .tbl td.tm b { font-family: var(--display); }
-  .tbl td.tm i { font-style: normal; color: var(--muted); }
+  .tbl td.tm i { font-style: normal; color: var(--muted); font-size: .88rem; display: block; }
   .tbl td.pt { font-family: var(--display); font-weight: 800; font-size: 1.1rem; }
   .tbl tr.r1 { background: linear-gradient(90deg, rgba(255,197,49,.16), transparent); }
   .tbl tr.r2 { background: linear-gradient(90deg, rgba(200,210,235,.11), transparent); }
   .tbl tr.r3 { background: linear-gradient(90deg, rgba(255,154,60,.12), transparent); }
+  .tbl tr.cut td { border-bottom: 1px dashed rgba(255,197,49,.45); }
+  .tbl tr.out { opacity: .5; }
   .tbl tr.row { animation: rise .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 70ms); }
   .note { color: var(--muted); font-size: .85rem; margin: 12px 0 0; }
 
@@ -323,70 +296,25 @@
   }
   .modal h3 { font-family: var(--display); margin: 0 0 12px; font-size: 1.35rem; line-height: 1.3; }
   .modal p { margin: 0; color: var(--muted); }
-  .modal p b { color: var(--gold); }
   .modal .row { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
-  .modal .row .draw { margin-top: 0; }
+  button.primary {
+    width: 100%; padding: 15px; border: 0; border-radius: 14px;
+    font-family: var(--display); font-weight: 700; font-size: 1.05rem; color: #24090f;
+    background: linear-gradient(135deg, var(--coral), var(--amber));
+    box-shadow: 0 12px 32px rgba(255, 93, 115, .35);
+  }
   button.ghost {
     width: 100%; padding: 13px; border-radius: 14px; font-weight: 500; color: var(--ink);
     background: transparent; border: 1px solid rgba(255,255,255,.18); transition: background .2s;
   }
   button.ghost:hover { background: rgba(255,255,255,.07); }
-
-  /* ---------- Sân khấu bốc thăm ---------- */
-  .stage {
-    position: fixed; inset: 0; z-index: 50; display: none;
-    flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-    padding: 24px; text-align: center; color: #fff; background: #17263f; overflow: hidden;
-  }
-  .stage.show { display: flex; }
-  .stage.flash { animation: flash 2.4s linear infinite; }
-  @keyframes flash {
-    0%   { background: #17263f; }
-    20%  { background: #2b59e6; }
-    40%  { background: #7a2be6; }
-    60%  { background: #e62b8a; }
-    80%  { background: #e6892b; }
-    100% { background: #17263f; }
-  }
-  .stage .line { font-size: 1.15rem; font-weight: 500; min-height: 1.8em; max-width: 440px; }
-  .stage .big { font-family: var(--display); font-size: clamp(6rem, 30vw, 11rem); font-weight: 800; line-height: 1; min-height: 1em; }
-  .stage .big.pop { animation: pop .9s ease-out; }
-  @keyframes pop { 0% { transform: scale(.4); opacity: 0; } 30% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
-  .stage .name { font-family: var(--display); font-size: clamp(2.4rem, 12vw, 4.4rem); font-weight: 800; line-height: 1.15; min-height: 1.2em; }
-  .stage .name.done { color: var(--gold); animation: land .5s ease-out; text-shadow: 0 4px 24px rgba(0,0,0,.35); }
-  @keyframes land { from { transform: scale(.7); opacity: .3; } to { transform: scale(1); opacity: 1; } }
-  .stage .ask { display: none; flex-direction: column; align-items: center; gap: 14px; margin-top: 10px; max-width: 440px; }
-  .stage .ask.show { display: flex; animation: fadein .6s ease-out; }
-  @keyframes fadein { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-  .stage .ask p { margin: 0; font-size: 1.3rem; font-weight: 700; }
-  button.regret { padding: 14px 20px; border: 0; border-radius: 14px; font-weight: 700; font-size: 1.05rem; background: var(--gold); color: #1d1300; max-width: 100%; }
   #fx { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
-
-  /* ---------- Danh sách người chơi ---------- */
-  .roster { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .rcol h3 { font-family: var(--display); font-size: .95rem; margin: 0 0 10px; color: var(--muted); font-weight: 500; }
-  .rcol h3 b { color: var(--ink); }
-  .rcol ul { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-  .rp { display: flex; align-items: center; gap: 10px; padding: 7px 8px 7px 7px; border-radius: 14px; background: rgba(255,255,255,.035); border: 1px solid var(--line); min-width: 0; }
-  .rp .av { width: 32px; height: 32px; border-radius: 10px; font-size: .9rem; }
-  .rp .nm { flex: 1; min-width: 0; font-size: .95rem; }
-  .rp.new { animation: rise .45s cubic-bezier(.2,.8,.2,1) both; }
-  button.rm { flex: none; width: 28px; height: 28px; border-radius: 9px; border: 0; background: transparent; color: var(--muted); font-size: 1.1rem; line-height: 1; }
-  button.rm:hover { background: rgba(255,122,122,.15); color: var(--err); }
-  .radd { display: flex; gap: 6px; }
-  .radd input { padding: 9px 12px; font-size: .95rem; border-radius: 12px; min-width: 0; }
-  .radd button { flex: none; padding: 0 14px; border: 0; border-radius: 12px; font-weight: 700; background: var(--blue); color: #06122b; }
-  .radd button:disabled { opacity: .5; cursor: not-allowed; }
-  .rwarn { margin: 12px 0 0; font-size: .9rem; color: var(--amber); }
-  .rlock { margin: 12px 0 0; font-size: .88rem; color: var(--muted); }
-  @media (max-width: 480px) { .roster { grid-template-columns: 1fr; } }
 
   @media (max-width: 420px) {
     .glass { padding: 18px; }
     .av { width: 36px; height: 36px; border-radius: 12px; }
-    .link i { width: 18px; }
-    .match, .fx { padding: 10px; gap: 8px; }
-    .sc { min-width: 64px; font-size: 1.3rem; }
+    .match, .fx { padding-left: 10px; padding-right: 10px; gap: 6px 8px; }
+    .sc { min-width: 60px; font-size: 1.3rem; }
     .tbl td, .tbl th { padding-left: 4px; padding-right: 4px; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -399,62 +327,55 @@
 
 <main>
   <header class="hero">
-    <h1>Bốc thăm ghép cặp</h1>
-    <p class="sub">Mỗi đội trưởng bốc một lần, không đổi ý.</p>
+    <h1>Chia đội & lịch thi đấu</h1>
+    <p class="sub">Bốc thăm xong thì gán từng cặp vào đội. Cặp gán đầu tiên là Đội A, rồi lần lượt B, C, D, M.</p>
   </header>
 
-  <div class="status" id="window">
+  <div class="status" id="status">
     <span class="dot"></span>
     <div class="stxt"><b id="stMain">Đang tải…</b><span id="stSub"></span></div>
-    <div class="cd" id="stCd"></div>
   </div>
 
   <section class="glass">
-    <label for="name">Anh là đội trưởng nào?</label>
-    <input id="name" type="text" autocomplete="off" autocapitalize="words" placeholder="Gõ đúng tên của anh">
-    <div class="hint" id="hint"></div>
-    <button class="draw" id="drawBtn" disabled><span class="dice">🎲</span>Bốc thăm</button>
-    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    <div class="bh">
+      <h2>Người chơi</h2>
+      <span class="chip" id="plChip"></span>
+    </div>
+    <ul class="plist" id="plList"></ul>
+    <div class="radd">
+      <input id="plIn" type="text" maxlength="40" autocomplete="off" autocapitalize="words" placeholder="Thêm người chơi">
+      <button id="plAdd">Thêm</button>
+    </div>
+    <p class="rwarn" id="plWarn" hidden></p>
   </section>
 
-  <section class="glass">
+  <section class="glass" id="teamSec">
     <div class="bh">
-      <h2>Danh sách</h2>
-      <span class="chip" id="rosterChip"></span>
-    </div>
-    <div class="roster">
-      <div class="rcol" id="colCap"></div>
-      <div class="rcol" id="colMem"></div>
-    </div>
-    <p class="rwarn" id="rosterWarn" hidden></p>
-    <p class="rlock" id="rosterLock" hidden>Đã bốc thăm. Muốn sửa danh sách thì Reset bốc thăm trước.</p>
-  </section>
-
-  <section class="glass">
-    <div class="bh">
-      <h2>Kết quả bốc thăm</h2>
+      <h2>Chia đội</h2>
       <span class="chip live" id="live"><i></i><span id="liveTxt">Tự làm mới</span></span>
     </div>
     <div class="bar"><i id="barFill"></i></div>
     <div class="count" id="count"></div>
     <ul class="board" id="board"></ul>
     <div class="assign" id="assignBox" hidden>
-      <h3>Gán tay</h3>
-      <p>Không muốn bốc random thì chọn sẵn ai đi với ai ở đây.</p>
+      <h3 id="asTitle"></h3>
+      <p id="asSub">Chọn 2 người vừa bốc chung một cặp.</p>
       <div class="arow">
-        <select id="asCap" aria-label="Chọn đội trưởng"></select>
+        <select id="as1" aria-label="Người thứ nhất"></select>
         <span>&amp;</span>
-        <select id="asMem" aria-label="Chọn thành viên"></select>
+        <select id="as2" aria-label="Người thứ hai"></select>
         <button id="asBtn">Gán</button>
       </div>
     </div>
+    <div class="tools" id="teamTools"></div>
   </section>
 
   <section class="glass" id="fixturesSec">
     <div class="bh">
       <h2>Lịch thi đấu</h2>
-      <span class="chip" id="fxChip">Chưa chia</span>
+      <span class="chip" id="fxChip"></span>
     </div>
+    <p class="subt">Mỗi trận đánh tới 11 điểm, đội nào chạm 11 trước là thắng, không cần cách 2.</p>
     <div id="fixtures"></div>
     <div class="admin" id="admin"></div>
   </section>
@@ -464,40 +385,25 @@
     <div id="podiumBox"></div>
     <h3 class="rh" style="margin-top:0">Vòng tròn</h3>
     <table class="tbl">
-      <thead><tr><th></th><th>Đội</th><th>Trận</th><th>Hiệu số</th><th>Điểm</th></tr></thead>
+      <thead><tr><th></th><th>Đội</th><th>Trận</th><th>Thắng</th><th>Thua</th><th>Hiệu số</th></tr></thead>
       <tbody id="tbody"></tbody>
     </table>
-    <p class="note">Thắng 3, hòa 1, thua 0.</p>
+    <p class="note">Xếp theo số trận thắng, bằng nhau thì xét hiệu số điểm, rồi tổng điểm ghi được. 4 đội đầu vào Lượt 6, đội thứ 5 dừng ở vòng tròn.</p>
   </section>
 
-  <footer>
-    Bốc thăm được chọn ngẫu nhiên trên máy chủ, không ai can thiệp được.<br>
-    © 2026 Web designed by Nguyennvp.
-  </footer>
+  <footer>© 2026 Web designed by Nguyennvp.</footer>
 </main>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
-<!-- Hộp thoại hỏi lại trước khi bốc -->
 <div class="modal" id="confirm" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
   <div class="card">
     <h3 id="cfTitle"></h3>
     <p id="cfText"></p>
     <div class="row">
-      <button class="draw" id="cfYes">Sẵn sàng, bốc luôn!</button>
-      <button class="ghost" id="cfNo">Khoan, cho em hít thở cái</button>
+      <button class="primary" id="cfYes">Đồng ý</button>
+      <button class="ghost" id="cfNo">Thôi</button>
     </div>
-  </div>
-</div>
-
-<!-- Sân khấu: đếm ngược, quay tên, pháo hoa -->
-<div class="stage" id="stage" aria-live="assertive">
-  <div class="line" id="stLine"></div>
-  <div class="big" id="stBig"></div>
-  <div class="name" id="stName"></div>
-  <div class="ask" id="stAsk">
-    <p id="stAskText"></p>
-    <button class="regret" id="stBtn">Có, nhưng hết cơ hội rồi, phải chịu thôi 😭</button>
   </div>
 </div>
 <canvas id="fx"></canvas>
@@ -510,454 +416,393 @@
   // ================================
 
   const $ = (id) => document.getElementById(id);
-  let db = null;          // tạo sau khi thư viện Supabase tải xong
-  let loadErr = "";       // lỗi kết nối gần nhất, hiện ở ô trạng thái
+  let db = null;
+  let loadErr = "";
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const DEFAULT_HINT = "Không cần dấu hay chữ hoa.";
-  const KO_LABEL = {
-    final: ["🏆 Chung kết", "Nhất đánh với Nhì"],
-    third: ["🥉 Tranh hạng ba", "Ba đánh với Tư"],
-  };
 
-  let captains = [], members = [], pairs = [], matches = [];
-  let openAt = null, closeAt = null;
-  let drawing = false, loaded = false, loadedOnce = false, loading = false, queued = false;
-  let ownCaptainId = null, boardSig = "", lastState = null;
-  let fxSig = "", stSig = "", adminSig = "", fxBuilt = false, freshFixtures = false, wasFinal = false;
-  let editOn = false;
+  // Thứ tự đội: cặp gán đầu tiên là A, rồi B, C, D, M
+  const LABELS = ["A", "B", "C", "D", "M"];
+  const WIN = 11;
+  // Lịch vòng tròn cố định: [lượt, [[Sân 1], [Sân 2]]]
+  const SCHEDULE = [
+    [1, [["A", "B"], ["C", "D"]]],
+    [2, [["A", "C"], ["B", "M"]]],
+    [3, [["A", "D"], ["C", "M"]]],
+    [4, [["A", "M"], ["B", "D"]]],
+    [5, [["B", "C"], ["D", "M"]]],
+  ];
+  const KO = [
+    { stage: "final", court: 1, tag: "🏆 Tranh vô địch", a: 1, b: 2 },
+    { stage: "third", court: 2, tag: "🥉 Tranh hạng 3", a: 3, b: 4 },
+  ];
+
+  let players = [], teams = [], games = [];
+  let loaded = false, loadedOnce = false, loading = false, queued = false;
+  let editOn = false, wasFinal = false, busy = false;
+  let plSig = "", teamSig = "", asSig = "", fxSig = "", stSig = "", adminSig = "", fxBuilt = false, freshFixtures = false;
   const drafts = {};
-  const freshIds = new Set();
+  const quiet = new Set();       // thao tác của chính mình, khỏi báo trùng
+  const freshTeams = new Set();
+  const newPlayers = new Set();
 
-  const norm = (s) => (s || "")
-    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/gi, "d").toLowerCase().replace(/\s+/g, " ").trim();
-
-  const memberName = (id) => (members.find((m) => m.id === id) || {}).name || "?";
-  const hasDrawn = (captainId) => pairs.some((p) => p.captain_id === captainId);
-  const matchCaptain = (text) => {
-    const k = norm(text);
-    if (!k) return null;
-    return captains.find((c) => norm(c.name) === k || (c.alias && norm(c.alias) === k)) || null;
-  };
+  /* ---------- Tra cứu ---------- */
+  const playerName = (id) => (players.find((p) => p.id === id) || {}).name || "?";
+  const teamById = (id) => teams.find((t) => t.id === id) || null;
+  const teamByLabel = (l) => teams.find((t) => t.label === l) || null;
+  const teamOfPlayer = (pid) => teams.find((t) => t.player1_id === pid || t.player2_id === pid) || null;
+  const duo = (t) => playerName(t.player1_id) + " & " + playerName(t.player2_id);
+  const shortTeam = (id) => { const t = teamById(id); return t ? "Đội " + t.label : "?"; };
+  const teamText = (id) => { const t = teamById(id); return t ? "Đội " + t.label + " (" + duo(t) + ")" : "?"; };
+  const colorOf = (label) => "c" + Math.max(0, LABELS.indexOf(label));
   const initial = (name) => {
     const w = (name || "?").trim().split(/\s+/);
     return (w[w.length - 1][0] || "?").toUpperCase();
   };
-  // Tên đội theo thứ tự đội trưởng trong danh sách: A, B, C, D, M (thêm người thì đi tiếp E, F, G…)
-  const TEAM_LABELS = ["A", "B", "C", "D", "M"];
-  const EXTRA_LABELS = "EFGHIJKLNOPQRSTUVWXYZ".split("").filter((x) => !TEAM_LABELS.includes(x));
-  const labelOf = (captainId) => {
-    const i = captains.findIndex((c) => c.id === captainId);
-    if (i < 0) return "?";
-    return i < TEAM_LABELS.length ? TEAM_LABELS[i] : (EXTRA_LABELS[i - TEAM_LABELS.length] || String(i + 1));
-  };
-  const teamName = (captainId) => "Đội " + labelOf(captainId);
-  // Một "đội" = đội trưởng + thành viên bốc được
-  const team = (captainId) => {
-    const c = captains.find((x) => x.id === captainId);
-    const p = pairs.find((x) => x.captain_id === captainId);
-    return { label: teamName(captainId), cap: c ? c.name : "?", mem: p ? memberName(p.member_id) : "?" };
-  };
-  const teamText = (id) => { const t = team(id); return t.label + " (" + t.cap + " & " + t.mem + ")"; };
 
-  const fmt = (iso) => new Date(iso).toLocaleString("vi-VN", {
-    timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit",
-    day: "2-digit", month: "2-digit", year: "numeric",
-  });
-  const pad = (n) => String(n).padStart(2, "0");
-  function dur(ms) {
-    const s = Math.max(0, Math.floor(ms / 1000));
-    const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
-    return (d ? d + " ngày " : "") + pad(h) + ":" + pad(m) + ":" + pad(x);
-  }
+  /* ---------- Trận đấu ---------- */
+  const isPlayed = (g) => g.score_a != null && g.score_b != null;
+  const groupG = () => games.filter((g) => g.stage === "group");
+  const koG = () => games.filter((g) => g.stage !== "group");
+  const groupLeft = () => groupG().filter((g) => !isPlayed(g)).length;
+  const winner = (g) => (g.score_a > g.score_b ? g.team_a : g.team_b);
+  const loser = (g) => (g.score_a > g.score_b ? g.team_b : g.team_a);
+  const findGame = (stage, round, court) => games.find((g) => g.stage === stage && g.round === round && g.court === court) || null;
 
-  function windowState() {
-    const now = Date.now();
-    if (openAt && now < new Date(openAt).getTime()) return "before";
-    if (closeAt && now > new Date(closeAt).getTime()) return "after";
-    return "open";
-  }
-
-  function renderWindow() {
-    const box = $("window");
-    if (!loaded) {
-      box.className = "status" + (loadErr ? " closed" : "");
-      $("stMain").textContent = loadErr ? "Không kết nối được máy chủ" : "Đang tải…";
-      $("stSub").textContent = loadErr ? loadErr + " Đang tự thử lại…" : "";
-      $("stCd").textContent = "";
-      return;
-    }
-    const st = windowState();
-    box.className = "status " + (st === "after" ? "closed" : st);
-    let main, sub, cd = "";
-    if (st === "before") {
-      main = "Chưa đến giờ bốc thăm";
-      sub = "Mở lúc " + fmt(openAt);
-      cd = "Còn " + dur(new Date(openAt).getTime() - Date.now());
-    } else if (st === "after") {
-      main = "Hết giờ bốc thăm rồi";
-      sub = "Đã đóng lúc " + fmt(closeAt);
-    } else {
-      main = "Đang mở bốc thăm";
-      if (closeAt) {
-        sub = "Đóng lúc " + fmt(closeAt);
-        cd = "Còn " + dur(new Date(closeAt).getTime() - Date.now());
-      } else sub = "Không giới hạn giờ";
-    }
-    $("stMain").textContent = main;
-    $("stSub").textContent = sub;
-    $("stCd").textContent = cd;
-  }
-
-  /* ---------- Phân loại trận ---------- */
-  const isPlayed = (m) => m.score_a != null && m.score_b != null;
-  const groupM = () => matches.filter((m) => (m.stage || "group") === "group");
-  const koM = () => matches.filter((m) => m.stage === "final" || m.stage === "third")
-    .sort((a, b) => (a.stage === "final" ? 0 : 1) - (b.stage === "final" ? 0 : 1));
-  const groupDone = () => groupM().length > 0 && groupM().every(isPlayed);
-  const hasKo = () => pairs.length === 4; // 4 đội: vòng tròn 6 trận + 2 trận xếp hạng
-  const totalMatches = () => groupM().length + (hasKo() && groupM().length ? 2 : 0);
-  const playedCount = () => matches.filter(isPlayed).length;
-  const winner = (m) => (m.score_a > m.score_b ? m.team_a : m.team_b);
-  const loser = (m) => (m.score_a > m.score_b ? m.team_b : m.team_a);
-
-  // Thứ hạng chung cuộc sau 2 trận xếp hạng: [vô địch, nhì, ba, tư]
+  // Thứ hạng chung cuộc sau Lượt 6: [vô địch, nhì, ba, tư]
   function finalRank() {
-    const f = matches.find((m) => m.stage === "final");
-    const t = matches.find((m) => m.stage === "third");
+    const f = games.find((g) => g.stage === "final");
+    const t = games.find((g) => g.stage === "third");
     if (!f || !t || !isPlayed(f) || !isPlayed(t)) return null;
     return [winner(f), loser(f), winner(t), loser(t)];
   }
-  const isFinal = () => hasKo() ? !!finalRank() : groupDone();
+  const isFinal = () => !!finalRank();
 
-  /* ---------- Tính bảng xếp hạng vòng tròn ---------- */
-  const drawOrder = (id) => {
-    const p = pairs.find((x) => x.captain_id === id);
-    return p && p.drawn_at ? new Date(p.drawn_at).getTime() : Infinity;
-  };
+  // Bảng xếp hạng vòng tròn: thắng > hiệu số > điểm ghi được > thứ tự gán đội (giống hệt bên máy chủ)
   function standings() {
     const t = {};
-    pairs.forEach((p) => { t[p.captain_id] = { id: p.captain_id, P: 0, W: 0, D: 0, L: 0, GF: 0, GA: 0, Pts: 0 }; });
-    groupM().forEach((m) => {
-      if (!isPlayed(m)) return;
-      const a = t[m.team_a], b = t[m.team_b];
+    teams.forEach((x) => { t[x.id] = { id: x.id, label: x.label, P: 0, W: 0, L: 0, PF: 0, PA: 0 }; });
+    groupG().forEach((g) => {
+      if (!isPlayed(g)) return;
+      const a = t[g.team_a], b = t[g.team_b];
       if (!a || !b) return;
       a.P++; b.P++;
-      a.GF += m.score_a; a.GA += m.score_b;
-      b.GF += m.score_b; b.GA += m.score_a;
-      if (m.score_a > m.score_b) { a.W++; a.Pts += 3; b.L++; }
-      else if (m.score_a < m.score_b) { b.W++; b.Pts += 3; a.L++; }
-      else { a.D++; b.D++; a.Pts++; b.Pts++; }
+      a.PF += g.score_a; a.PA += g.score_b;
+      b.PF += g.score_b; b.PA += g.score_a;
+      if (g.score_a > g.score_b) { a.W++; b.L++; } else { b.W++; a.L++; }
     });
     return Object.values(t).sort((x, y) =>
-      y.Pts - x.Pts || (y.GF - y.GA) - (x.GF - x.GA) || y.GF - x.GF ||
-      drawOrder(x.id) - drawOrder(y.id) || x.id - y.id);
+      y.W - x.W || (y.PF - y.PA) - (x.PF - x.PA) || y.PF - x.PF || x.id - y.id);
+  }
+
+  // Tỉ số hợp lệ: đội thắng đúng 11, đội thua 0–10
+  function checkScore(a, b) {
+    if (a == null && b == null) return "";
+    if (a == null || b == null) return "Nhập đủ tỉ số của cả hai đội, hoặc để trống cả hai nhé.";
+    if (isNaN(a) || isNaN(b) || a < 0 || b < 0) return "Tỉ số phải là số từ 0 đến 11.";
+    if ((a === WIN && b < WIN) || (b === WIN && a < WIN)) return "";
+    return "Đội thắng phải đúng 11 điểm, đội thua từ 0 đến 10.";
   }
 
   /* ---------- Tải dữ liệu ---------- */
   async function load() {
-    if (drawing || !db) return; // đang bốc thì đừng làm lộ kết quả trước màn hình
+    if (!db) return;
     if (loading) { queued = true; return; }
     loading = true;
     try {
-      // Quá 12 giây không phản hồi thì báo lỗi thay vì "Đang tải" mãi
-      await Promise.race([
-        doLoad(),
-        sleep(12000).then(() => { throw new Error("timeout"); }),
-      ]);
+      await Promise.race([doLoad(), sleep(12000).then(() => { throw new Error("timeout"); })]);
     } catch (e) {
       loadErr = "Mạng chậm hoặc máy chủ không phản hồi.";
-      renderWindow();
+      renderStatus();
     } finally { loading = false; if (queued) { queued = false; load(); } }
   }
 
   async function doLoad() {
-    const [c, m, p, s, mt] = await Promise.all([
-      db.from("captains").select("id,name,alias").order("id"),
-      db.from("members").select("id,name").order("id"),
-      db.from("pairs").select("captain_id,member_id,drawn_at"),
-      db.from("settings").select("open_at,close_at").eq("id", 1).maybeSingle(),
-      db.from("matches").select("id,stage,round,slot,team_a,team_b,score_a,score_b").order("round").order("slot"),
+    const [p, t, g] = await Promise.all([
+      db.from("players").select("id,name").order("id"),
+      db.from("teams").select("id,label,player1_id,player2_id").order("id"),
+      db.from("games").select("id,stage,round,court,team_a,team_b,score_a,score_b").order("round").order("court"),
     ]);
-    if (c.error || m.error || p.error) {
-      const e = c.error || m.error || p.error;
+    const e = p.error || t.error || g.error;
+    if (e) {
       console.error("Lỗi tải dữ liệu:", e);
-      loadErr = "Không đọc được dữ liệu (" + (e.message || "lỗi không rõ") + ").";
-      if (!loaded) renderWindow();
-      else showMsg("Không tải được dữ liệu mới, đang thử lại…", "err");
+      const missing = /does not exist|schema cache|not find/i.test(e.message || "");
+      loadErr = missing ? "Chưa có bảng dữ liệu mới. Chạy file setup_giai_dau.sql trong Supabase trước nhé."
+                        : "Không đọc được dữ liệu (" + (e.message || "lỗi không rõ") + ").";
+      if (!loaded) renderStatus(); else toast("Không tải được dữ liệu mới, đang thử lại…", "⚠️");
       return;
     }
     loadErr = "";
-    const prevIds = new Set(pairs.map((x) => x.captain_id));
-    const prevMatchCount = matches.length;
-    const prevKoCount = koM().length;
-    const prevScores = new Map(matches.map((x) => [x.id, x.score_a == null ? null : x.score_a + ":" + x.score_b]));
+    const prevTeams = new Set(teams.map((x) => x.id));
+    const prevGroup = groupG().length, prevKo = koG().length;
+    const prevScores = new Map(games.map((x) => [x.id, x.score_a == null ? null : x.score_a + ":" + x.score_b]));
 
-    captains = c.data; members = m.data; pairs = p.data;
-    matches = mt.error ? [] : mt.data;
-    openAt = s.data ? s.data.open_at : null;
-    closeAt = s.data ? s.data.close_at : null;
+    players = p.data; teams = t.data; games = g.data;
     loaded = true;
 
     if (loadedOnce) {
-      pairs.forEach((pr) => {
-        if (prevIds.has(pr.captain_id)) return;
-        freshIds.add(pr.captain_id);
-        if (pr.captain_id !== ownCaptainId) {
-          const cn = (captains.find((x) => x.id === pr.captain_id) || {}).name || "Một đội trưởng";
-          toast(teamName(pr.captain_id) + ": " + cn + " đã có partner là " + memberName(pr.member_id) + "!");
+      teams.forEach((tm) => {
+        if (prevTeams.has(tm.id)) return;
+        freshTeams.add(tm.id);
+        if (!quiet.has("team" + tm.label)) toast("Đội " + tm.label + ": " + duo(tm));
+      });
+      if (prevGroup === 0 && groupG().length > 0) {
+        freshFixtures = true;
+        toast("Đủ 5 đội rồi! Lịch thi đấu đã có, kéo xuống xem nha.");
+      }
+      if (prevKo === 0 && koG().length > 0) {
+        freshFixtures = true;
+        toast("Xong vòng tròn! Hạng 1 gặp Hạng 2 tranh vô địch, Hạng 3 gặp Hạng 4 tranh hạng 3.", "🔥");
+      }
+      games.forEach((gm) => {
+        if (gm.score_a == null || quiet.has("score" + gm.id)) return;
+        const now = gm.score_a + ":" + gm.score_b;
+        if (prevScores.has(gm.id) && now !== prevScores.get(gm.id)) {
+          toast("Tỉ số mới: " + shortTeam(gm.team_a) + " " + gm.score_a + " : " + gm.score_b + " " + shortTeam(gm.team_b));
         }
       });
-      if (prevMatchCount === 0 && matches.length > 0) {
-        freshFixtures = true;
-        toast("Đủ " + captains.length + " cặp rồi! Trận đã được chia, kéo xuống xem lịch thi đấu nha.");
-      }
-      if (prevKoCount === 0 && koM().length > 0) {
-        freshFixtures = true;
-        toast("Xong vòng tròn! Nhất đánh với Nhì tranh vô địch, Ba đánh với Tư tranh hạng ba.", "🔥");
-      }
-      if (!editOn) {
-        matches.forEach((mm) => {
-          if (mm.score_a == null) return;
-          const now = mm.score_a + ":" + mm.score_b;
-          if (prevScores.has(mm.id) && now !== prevScores.get(mm.id)) {
-            toast("Tỉ số mới: " + teamName(mm.team_a) + " " + mm.score_a + " : " + mm.score_b + " " + teamName(mm.team_b));
-          }
-        });
-      }
     }
     const nowFinal = isFinal();
-    if (loadedOnce && !wasFinal && nowFinal && !reduce) {
-      setTimeout(() => { startFx(7000); fanfare(); }, 500);
-    }
+    if (loadedOnce && !wasFinal && nowFinal && !reduce) setTimeout(() => { startFx(7000); fanfare(); }, 500);
     wasFinal = nowFinal;
     loadedOnce = true;
     render();
   }
 
-  /* ---------- Hiển thị kết quả bốc thăm ---------- */
+  /* ---------- Hiển thị ---------- */
   function avatar(text, cls) {
     const a = document.createElement("span");
     a.className = "av " + cls; a.textContent = text;
     return a;
   }
 
-  function renderBoard() {
-    $("barFill").style.width = (captains.length ? Math.round((pairs.length / captains.length) * 100) : 0) + "%";
-    $("count").textContent = "Đã bốc " + pairs.length + "/" + captains.length +
-      (captains.length && pairs.length === captains.length ? ". Đủ cặp rồi, chia trận thôi!" : "");
+  function renderStatus() {
+    const box = $("status");
+    box.hidden = loaded && !loadErr;
+    if (box.hidden) return;
+    box.className = "status" + (loadErr ? " closed" : "");
+    $("stMain").textContent = loadErr ? "Không kết nối được máy chủ" : "Đang tải…";
+    $("stSub").textContent = loadErr ? loadErr + " Đang tự thử lại…" : "";
+  }
 
-    renderAssign();
-    const sig = captains.map((c) => c.id + c.name).join(",") + members.map((m) => m.id + m.name).join(",") + "|" + pairs.map((p) => p.captain_id + ":" + p.member_id).join(",");
-    if (sig === boardSig) return;
-    const first = boardSig === "";
-    boardSig = sig;
+  function renderPlayers() {
+    $("plChip").textContent = players.length + " người";
+    const need = LABELS.length * 2;
+    const free = players.filter((p) => !teamOfPlayer(p.id)).length;
+    const short = need - players.length;
+    $("plWarn").hidden = !(short > 0 && teams.length < LABELS.length);
+    $("plWarn").textContent = short > 0 ? "5 đội cần 10 người, còn thiếu " + short + " người." : "";
 
-    const board = $("board");
-    board.innerHTML = "";
-    captains.forEach((c, idx) => {
-      const pair = pairs.find((p) => p.captain_id === c.id);
+    const sig = players.map((p) => p.id + ":" + p.name + ":" + ((teamOfPlayer(p.id) || {}).label || "")).join(",");
+    if (sig === plSig) return;
+    plSig = sig;
+    const ul = $("plList");
+    ul.innerHTML = "";
+    players.forEach((p) => {
+      const tm = teamOfPlayer(p.id);
       const li = document.createElement("li");
-      li.className = "match" + (pair ? " paired" : "") + (freshIds.has(c.id) ? " fresh" : "") + (first ? " enter" : "");
-      li.style.setProperty("--i", idx);
-
-      const left = document.createElement("div"); left.className = "side";
-      const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = c.name;
-      const av = avatar(labelOf(c.id), "c" + (idx % 4)); av.title = teamName(c.id);
-      left.append(av, nm);
-
-      const link = document.createElement("span"); link.className = "link";
-      link.appendChild(document.createElement("i"));
-
-      const right = document.createElement("div"); right.className = "side p";
-      const nm2 = document.createElement("span");
-      if (pair) {
-        const pn = memberName(pair.member_id);
-        nm2.className = "nm got"; nm2.textContent = pn;
-        right.append(nm2, avatar(initial(pn), "gold"));
+      li.className = "rp" + (newPlayers.has(p.id) ? " new" : "");
+      const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = p.name;
+      li.append(avatar(initial(p.name), tm ? colorOf(tm.label) : "gold"), nm);
+      if (tm) {
+        const tg = document.createElement("span"); tg.className = "tag"; tg.textContent = "Đội " + tm.label;
+        li.appendChild(tg);
       } else {
-        nm2.className = "nm wait"; nm2.textContent = "Chưa bốc";
-        right.append(nm2, avatar("?", "empty"));
+        const rm = document.createElement("button");
+        rm.className = "rm"; rm.textContent = "×"; rm.title = "Xóa " + p.name;
+        rm.setAttribute("aria-label", "Xóa " + p.name);
+        rm.onclick = () => removePlayer(p);
+        li.appendChild(rm);
       }
-      li.append(left, link, right);
-      board.appendChild(li);
+      ul.appendChild(li);
     });
-    freshIds.clear();
+    newPlayers.clear();
+    void free;
   }
 
-  /* ---------- Gán tay: chọn sẵn đội trưởng đi với thành viên nào ---------- */
-  let assignSig = "", assigning = false;
-  function renderAssign() {
-    const freeCaps = captains.filter((c) => !hasDrawn(c.id));
-    const usedMem = new Set(pairs.map((p) => p.member_id));
-    const freeMems = members.filter((m) => !usedMem.has(m.id));
-    const box = $("assignBox");
-    box.hidden = !(freeCaps.length && freeMems.length);
-    const sig = freeCaps.map((c) => c.id + ":" + c.name).join(",") + "|" + freeMems.map((m) => m.id + ":" + m.name).join(",");
-    if (sig === assignSig) return;
-    assignSig = sig;
-    const fillSel = (sel, list, text, ph) => {
-      const keep = sel.value;
-      sel.innerHTML = "";
-      const o0 = document.createElement("option"); o0.value = ""; o0.textContent = ph; sel.appendChild(o0);
-      list.forEach((x) => {
-        const o = document.createElement("option");
-        o.value = String(x.id); o.textContent = text(x);
-        sel.appendChild(o);
+  function renderTeams() {
+    const n = teams.length;
+    $("barFill").style.width = Math.round((n / LABELS.length) * 100) + "%";
+    $("count").textContent = "Đã gán " + n + "/" + LABELS.length + " đội" + (n === LABELS.length ? ". Đủ đội rồi, lịch thi đấu ở bên dưới!" : "");
+
+    const sig = teams.map((t) => t.id + t.label + duo(t)).join(",");
+    if (sig !== teamSig) {
+      const first = teamSig === "";
+      teamSig = sig;
+      const board = $("board");
+      board.innerHTML = "";
+      LABELS.forEach((l, i) => {
+        const t = teamByLabel(l);
+        const li = document.createElement("li");
+        li.className = "match" + (t && freshTeams.has(t.id) ? " fresh" : "") + (!t && i === n ? " next" : "") + (first ? " enter" : "");
+        li.style.setProperty("--i", i);
+        const tl = document.createElement("span"); tl.className = "tl"; tl.textContent = "Đội " + l;
+        const nm = document.createElement("span");
+        if (t) { nm.className = "nm got"; nm.textContent = duo(t); }
+        else { nm.className = "nm wait"; nm.textContent = i === n ? "Đang chờ gán" : "Chưa gán"; }
+        li.append(avatar(l, t ? colorOf(l) : "empty"), tl, nm);
+        board.appendChild(li);
       });
-      if ([...sel.options].some((o) => o.value === keep)) sel.value = keep;
-    };
-    fillSel($("asCap"), freeCaps, (c) => teamName(c.id) + " · " + c.name, "Chọn đội trưởng");
-    fillSel($("asMem"), freeMems, (m) => m.name, "Chọn thành viên");
+      freshTeams.clear();
+    }
+
+    // Ô gán đội tiếp theo
+    const box = $("assignBox");
+    const free = players.filter((p) => !teamOfPlayer(p.id));
+    box.hidden = n >= LABELS.length;
+    if (!box.hidden) {
+      const next = LABELS[n];
+      $("asTitle").innerHTML = "Gán vào <b></b>";
+      $("asTitle").querySelector("b").textContent = "Đội " + next;
+      $("asBtn").textContent = "Gán Đội " + next;
+      $("asSub").textContent = free.length < 2
+        ? "Danh sách còn " + free.length + " người chưa có đội. Thêm người chơi ở trên trước nha."
+        : "Chọn 2 người vừa bốc chung một cặp.";
+      $("asBtn").disabled = busy || free.length < 2;
+      const s = free.map((p) => p.id + ":" + p.name).join(",");
+      if (s !== asSig) {
+        asSig = s;
+        [$("as1"), $("as2")].forEach((sel, k) => {
+          const keep = sel.value;
+          sel.innerHTML = "";
+          const o0 = document.createElement("option"); o0.value = ""; o0.textContent = k ? "Người thứ hai" : "Người thứ nhất";
+          sel.appendChild(o0);
+          free.forEach((p) => {
+            const o = document.createElement("option"); o.value = String(p.id); o.textContent = p.name;
+            sel.appendChild(o);
+          });
+          if ([...sel.options].some((o) => o.value === keep)) sel.value = keep;
+        });
+      }
+    }
+
+    // Gỡ đội gán nhầm
+    const tools = $("teamTools");
+    tools.innerHTML = "";
+    if (n && !games.some(isPlayed)) {
+      const last = teams[teams.length - 1];
+      tools.appendChild(linkBtn("↶ Gỡ Đội " + last.label + " (gán nhầm)", undoTeam));
+    }
   }
 
-  async function assignPartner() {
-    if (assigning || drawing || !db) return;
-    const capId = Number($("asCap").value), memId = Number($("asMem").value);
-    if (!capId || !memId) { toast("Chọn đủ đội trưởng và thành viên đã nha.", "⚠️"); return; }
-    const cap = captains.find((c) => c.id === capId), mem = members.find((m) => m.id === memId);
-    if (!cap || !mem) return;
-    const ok = await askModal("Gán " + cap.name + " với " + mem.name + "?",
-      teamName(cap.id) + " sẽ là " + cap.name + " & " + mem.name + ". Gán xong là chốt, muốn đổi thì Reset bốc thăm.",
-      "Gán luôn", "Thôi");
-    if (!ok) return;
-    assigning = true; $("asBtn").disabled = true;
-    const { data, error } = await db.rpc("assign_partner", { p_captain_id: capId, p_member_id: memId });
-    assigning = false; $("asBtn").disabled = false;
-    if (error || !data) {
-      console.error("assign_partner:", error);
-      toast("Không gán được. Đã chạy file SQL tạo hàm assign_partner chưa?", "⚠️");
-      return;
-    }
-    if (!data.ok) { toast(data.error, "⚠️"); return; }
-    ownCaptainId = capId; // khỏi hiện thêm thông báo trùng khi tải lại
-    toast(teamName(capId) + ": " + data.captain_name + " & " + data.member_name, "✅");
-    if (data.complete) showMsg("Đủ cặp rồi! Trận đã được chia, xem lịch thi đấu bên dưới nha.", "ok");
-    await load();
+  function linkBtn(text, fn, danger) {
+    const b = document.createElement("button");
+    b.className = "link-btn" + (danger ? " danger" : "");
+    b.textContent = text; b.onclick = fn;
+    return b;
   }
 
   /* ---------- Lịch thi đấu ---------- */
-  function lockedBox(title, text) {
-    const d = document.createElement("div");
-    d.className = "locked";
-    d.innerHTML = '<span class="lk">🔒</span><div><b></b><span></span></div>';
-    d.querySelector("b").textContent = title;
-    d.querySelector("span").textContent = text;
-    return d;
-  }
-
   function renderFixtures() {
     const chip = $("fxChip");
-    if (matches.length) {
-      chip.textContent = "Đã đánh " + playedCount() + "/" + totalMatches();
-      chip.className = "chip" + (isFinal() ? " ok" : "");
-    } else {
-      chip.textContent = "Chưa chia"; chip.className = "chip";
-    }
+    const played = games.filter(isPlayed).length;
+    chip.textContent = games.length ? "Đã đánh " + played + "/12" : "Chờ đủ 5 đội";
+    chip.className = "chip" + (isFinal() ? " ok" : "");
 
-    const sig = matches.map((m) => [m.id, m.stage, m.team_a, m.team_b, m.score_a, m.score_b].join(":")).join("|") +
-      "#" + pairs.length + "#" + captains.length + "#" + (editOn ? 1 : 0);
+    const sig = games.map((g) => [g.id, g.stage, g.team_a, g.team_b, g.score_a, g.score_b].join(":")).join("|") +
+      "#" + teams.map((t) => t.id + t.label + duo(t)).join(",") + "#" + (editOn ? 1 : 0);
     if (sig === fxSig) return;
     fxSig = sig;
 
     const box = $("fixtures");
     box.innerHTML = "";
-
-    if (!matches.length) {
-      const missing = Math.max(0, captains.length - pairs.length);
-      box.appendChild(lockedBox(
-        missing ? "Còn thiếu " + missing + " cặp nữa" : "Đang chia trận…",
-        "Đủ cặp là tự chia trận."
-      ));
-      return;
-    }
-
     const animate = !fxBuilt || freshFixtures;
     fxBuilt = true; freshFixtures = false;
-
     let idx = 0;
-    const gm = groupM();
-    [...new Set(gm.map((m) => m.round))].forEach((r) => {
+
+    SCHEDULE.forEach(([r, courts]) => {
+      const playing = courts.flat();
+      const bye = LABELS.filter((l) => !playing.includes(l));
       const h = document.createElement("h3");
-      h.className = "rh"; h.textContent = "Lượt " + r;
-      const ul = document.createElement("ul");
-      ul.className = "fxl";
-      gm.filter((m) => m.round === r).forEach((m) => ul.appendChild(buildFixture(m, idx++, animate)));
+      h.className = "rh";
+      h.textContent = "Lượt " + r;
+      const by = document.createElement("span"); by.className = "bye"; by.textContent = "Đội " + bye.join(", ") + " nghỉ";
+      h.appendChild(by);
+      const ul = document.createElement("ul"); ul.className = "fxl";
+      courts.forEach(([la, lb], c) => {
+        const game = findGame("group", r, c + 1);
+        const sideOf = (l) => { const t = teamByLabel(l); return { title: "Đội " + l, sub: t ? duo(t) : "Chưa gán" }; };
+        ul.appendChild(fixtureRow({ court: c + 1, game, a: sideOf(la), b: sideOf(lb), idx: idx++, animate }));
+      });
       box.append(h, ul);
     });
 
-    if (!hasKo()) return;
-    const h = document.createElement("h3");
-    h.className = "rh ko"; h.textContent = "Trận xếp hạng";
-    box.appendChild(h);
-
-    const ko = koM();
-    if (!ko.length) {
-      const left = gm.filter((m) => !isPlayed(m)).length;
-      box.appendChild(lockedBox(
-        left ? "Còn " + left + " trận vòng tròn nữa" : "Đang xếp trận…",
-        "Xong thì Nhất gặp Nhì, Ba gặp Tư."
-      ));
-      return;
+    // Lượt 6
+    const h6 = document.createElement("h3");
+    h6.className = "rh ko"; h6.textContent = "Lượt 6 – Chung kết";
+    const ul6 = document.createElement("ul"); ul6.className = "fxl";
+    const rows = standings();
+    const anyPlayed = groupG().some(isPlayed);
+    KO.forEach((k) => {
+      const game = findGame(k.stage, 6, k.court);
+      const sideOf = (rank) => {
+        const r = rows[rank - 1];
+        return { title: "Hạng " + rank, sub: anyPlayed && r ? "Tạm thời: Đội " + r.label : "Sau vòng tròn" };
+      };
+      ul6.appendChild(fixtureRow({ court: k.court, tag: k.tag, ko: true, game, a: sideOf(k.a), b: sideOf(k.b), idx: idx++, animate }));
+    });
+    box.append(h6, ul6);
+    if (!koG().length) {
+      const left = groupG().length ? groupLeft() : 10;
+      const p = document.createElement("p"); p.className = "konote";
+      p.textContent = "🔒 Còn " + left + " trận vòng tròn nữa là tự xếp cặp đấu Lượt 6.";
+      box.appendChild(p);
     }
-    const ul = document.createElement("ul");
-    ul.className = "fxl";
-    ko.forEach((m) => ul.appendChild(buildFixture(m, idx++, animate)));
-    box.appendChild(ul);
   }
 
   function teamCell(id, side, win) {
-    const t = team(id);
+    const t = teamById(id);
     const el = document.createElement("div");
     el.className = "tn " + side + (win ? " win" : "");
-    const b = document.createElement("b"); b.textContent = t.label;
-    const i = document.createElement("i"); i.textContent = t.cap + " & " + t.mem;
+    const b = document.createElement("b"); b.textContent = t ? "Đội " + t.label : "?";
+    const i = document.createElement("i"); i.textContent = t ? duo(t) : "";
+    el.append(b, i);
+    return el;
+  }
+  function placeholderCell(info, side) {
+    const el = document.createElement("div");
+    el.className = "tn " + side;
+    const b = document.createElement("b"); b.textContent = info.title;
+    const i = document.createElement("i"); i.textContent = info.sub;
     el.append(b, i);
     return el;
   }
 
-  function buildFixture(m, idx, animate) {
-    const played = isPlayed(m);
-    const ko = KO_LABEL[m.stage];
+  function fixtureRow({ court, tag, ko, game, a, b, idx, animate }) {
+    const played = game && isPlayed(game);
     const li = document.createElement("li");
-    li.className = "fx" + (played ? " played" : "") + (ko ? " ko" : "") + (animate ? " enter" : "");
+    li.className = "fx" + (played ? " played" : "") + (ko ? " ko" : "") + (game ? "" : " wait") + (animate ? " enter" : "");
     li.style.setProperty("--i", idx);
 
-    if (ko) {
-      const tag = document.createElement("div");
-      tag.className = "kotag";
-      tag.textContent = ko[0] + " ";
-      const sp = document.createElement("span"); sp.textContent = "· " + ko[1];
-      tag.appendChild(sp);
-      li.appendChild(tag);
-    }
+    const ct = document.createElement("div"); ct.className = "ct"; ct.textContent = "Sân " + court;
+    if (tag) { const s = document.createElement("span"); s.textContent = " · " + tag; ct.appendChild(s); }
+    li.appendChild(ct);
 
     const sc = document.createElement("div");
     sc.className = "sc" + (played ? "" : " vs");
-    sc.textContent = played ? m.score_a + " : " + m.score_b : "vs";
+    sc.textContent = played ? game.score_a + " : " + game.score_b : "vs";
 
-    li.append(
-      teamCell(m.team_a, "a", played && m.score_a > m.score_b),
-      sc,
-      teamCell(m.team_b, "b", played && m.score_b > m.score_a)
-    );
+    if (game) {
+      li.append(teamCell(game.team_a, "a", played && game.score_a > game.score_b), sc,
+                teamCell(game.team_b, "b", played && game.score_b > game.score_a));
+    } else {
+      li.append(placeholderCell(a, "a"), sc, placeholderCell(b, "b"));
+    }
 
-    if (editOn) {
-      const d = drafts[m.id] || {};
+    if (editOn && game) {
+      const d = drafts[game.id] || {};
       const row = document.createElement("div"); row.className = "adm";
-      const ia = document.createElement("input");
-      const ib = document.createElement("input");
-      [ia, ib].forEach((x) => { x.type = "number"; x.inputMode = "numeric"; x.min = "0"; x.max = "99"; });
-      ia.value = d.a !== undefined ? d.a : (m.score_a == null ? "" : m.score_a);
-      ib.value = d.b !== undefined ? d.b : (m.score_b == null ? "" : m.score_b);
-      ia.setAttribute("aria-label", "Điểm của " + teamText(m.team_a));
-      ib.setAttribute("aria-label", "Điểm của " + teamText(m.team_b));
-      const keep = () => { drafts[m.id] = { a: ia.value, b: ib.value }; };
+      const ia = document.createElement("input"), ib = document.createElement("input");
+      [ia, ib].forEach((x) => { x.type = "number"; x.inputMode = "numeric"; x.min = "0"; x.max = String(WIN); });
+      ia.value = d.a !== undefined ? d.a : (game.score_a == null ? "" : game.score_a);
+      ib.value = d.b !== undefined ? d.b : (game.score_b == null ? "" : game.score_b);
+      ia.setAttribute("aria-label", "Điểm của " + teamText(game.team_a));
+      ib.setAttribute("aria-label", "Điểm của " + teamText(game.team_b));
+      const keep = () => { drafts[game.id] = { a: ia.value, b: ib.value }; };
       ia.addEventListener("input", keep); ib.addEventListener("input", keep);
       const colon = document.createElement("span"); colon.textContent = ":";
       const btn = document.createElement("button"); btn.textContent = "Lưu";
-      btn.onclick = () => saveScore(m, ia.value, ib.value, btn);
+      btn.onclick = () => saveScore(game, ia.value, ib.value, btn);
       [ia, ib].forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") btn.click(); }));
       row.append(ia, colon, ib, btn);
       li.appendChild(row);
@@ -965,51 +810,26 @@
     return li;
   }
 
-  /* ---------- Nhập tỉ số (ai cũng nhập được) ---------- */
+  /* ---------- Công cụ: nhập tỉ số, reset ---------- */
   function renderAdmin() {
-    const scored = matches.some(isPlayed);
-    const sig = matches.length + "|" + pairs.length + "|" + scored + "|" + editOn;
+    const scored = games.some(isPlayed);
+    const sig = games.length + "|" + teams.length + "|" + scored + "|" + editOn;
     if (sig === adminSig) return;
     adminSig = sig;
     const box = $("admin");
     box.innerHTML = "";
-    if (!pairs.length && !matches.length) { box.style.display = "none"; return; }
+    if (!teams.length) { box.style.display = "none"; return; }
     box.style.display = "flex";
-
-    const btn = (text, fn, danger) => {
-      const b = document.createElement("button");
-      b.className = "link-btn" + (danger ? " danger" : "");
-      b.textContent = text; b.onclick = fn;
-      return b;
-    };
     if (editOn) {
-      const t = document.createElement("div");
-      t.className = "hint ok"; t.textContent = "Để trống cả hai ô rồi Lưu là xóa tỉ số.";
+      const t = document.createElement("p");
+      t.className = "hint ok"; t.textContent = "Đội thắng ghi đúng 11. Để trống cả hai ô rồi Lưu là xóa tỉ số.";
       box.appendChild(t);
     }
     const row = document.createElement("div"); row.className = "tools";
-    if (matches.length) row.appendChild(btn(editOn ? "Xong, ẩn ô nhập" : "Nhập tỉ số", () => setEdit(!editOn)));
-    if (scored) row.appendChild(btn("↺ Reset tỉ số", resetScores, true));
-    row.appendChild(btn("↺ Reset bốc thăm", resetAll, true));
+    if (games.length) row.appendChild(linkBtn(editOn ? "Xong, ẩn ô nhập" : "Nhập tỉ số", () => setEdit(!editOn)));
+    if (scored) row.appendChild(linkBtn("↺ Reset tỉ số", resetScores, true));
+    row.appendChild(linkBtn("↺ Reset chia đội", resetAll, true));
     box.appendChild(row);
-  }
-
-  async function runReset(fn, okText) {
-    const { data, error } = await db.rpc(fn);
-    if (error || !data || !data.ok) { toast("Không reset được, thử lại nha.", "⚠️"); return; }
-    Object.keys(drafts).forEach((k) => delete drafts[k]);
-    editOn = false; ownCaptainId = null; showMsg("");
-    fxSig = ""; stSig = ""; adminSig = ""; fxBuilt = false; wasFinal = false;
-    toast(okText, "✅");
-    await load();
-  }
-  async function resetScores() {
-    const ok = await askModal("Xóa hết tỉ số?", "Giữ nguyên cặp và lịch thi đấu, chỉ xóa tỉ số.", "Xóa tỉ số", "Thôi");
-    if (ok) runReset("reset_scores", "Đã xóa hết tỉ số.");
-  }
-  async function resetAll() {
-    const ok = await askModal("Bốc lại từ đầu?", "Xóa hết cặp đã bốc, lịch thi đấu và tỉ số.", "Xóa hết, bốc lại", "Thôi");
-    if (ok) runReset("reset_all", "Đã xóa hết, bốc lại từ đầu được rồi.");
   }
 
   function setEdit(on) {
@@ -1019,62 +839,142 @@
     renderAdmin(); renderFixtures();
   }
 
-  async function saveScore(m, a, b, btn) {
-    const ea = a === "" || a == null, eb = b === "" || b == null;
-    if (ea !== eb) { toast("Nhập đủ tỉ số của cả hai đội, hoặc để trống cả hai nhé.", "⚠️"); return; }
-    const pa = ea ? null : parseInt(a, 10), pb = eb ? null : parseInt(b, 10);
-    if (!ea && (isNaN(pa) || isNaN(pb) || pa < 0 || pb < 0 || pa > 99 || pb > 99)) {
-      toast("Tỉ số phải là số từ 0 đến 99.", "⚠️"); return;
-    }
-    if (!ea && m.stage !== "group" && pa === pb) {
-      toast("Trận xếp hạng không được hòa, phải có đội thắng.", "⚠️"); return;
-    }
+  async function saveScore(game, a, b, btn) {
+    const pa = a === "" || a == null ? null : parseInt(a, 10);
+    const pb = b === "" || b == null ? null : parseInt(b, 10);
+    const err = checkScore(pa, pb);
+    if (err) { toast(err, "⚠️"); return; }
     btn.disabled = true;
-    const { data, error } = await db.rpc("set_score", { p_match_id: m.id, p_a: pa, p_b: pb });
+    const key = "score" + game.id;
+    quiet.add(key);
+    const { data, error } = await db.rpc("bt_set_score", { p_game_id: game.id, p_a: pa, p_b: pb });
     btn.disabled = false;
+    if (error || !data) { quiet.delete(key); toast("Lỗi kết nối, thử lại nha.", "⚠️"); return; }
+    if (!data.ok) { quiet.delete(key); toast(data.error, "⚠️"); return; }
+    delete drafts[game.id];
+    toast(pa == null ? "Đã xóa tỉ số trận này." : "Đã lưu: " + shortTeam(game.team_a) + " " + pa + " : " + pb + " " + shortTeam(game.team_b), "✅");
+    await load();
+    quiet.delete(key);
+  }
+
+  async function runReset(fn, okText) {
+    const { data, error } = await db.rpc(fn);
+    if (error || !data || !data.ok) { toast((data && data.error) || "Không reset được, thử lại nha.", "⚠️"); return; }
+    Object.keys(drafts).forEach((k) => delete drafts[k]);
+    editOn = false;
+    fxSig = ""; stSig = ""; adminSig = ""; fxBuilt = false; wasFinal = false;
+    toast(okText, "✅");
+    await load();
+  }
+  async function resetScores() {
+    const ok = await askModal("Xóa hết tỉ số?", "Giữ nguyên 5 đội và lịch thi đấu, chỉ xóa tỉ số. Lượt 6 sẽ xếp lại sau.", "Xóa tỉ số", "Thôi");
+    if (ok) runReset("bt_reset_scores", "Đã xóa hết tỉ số.");
+  }
+  async function resetAll() {
+    const ok = await askModal("Chia đội lại từ đầu?", "Xóa hết 5 đội, lịch thi đấu và tỉ số. Danh sách người chơi vẫn giữ.", "Xóa hết, chia lại", "Thôi");
+    if (ok) runReset("bt_reset_all", "Đã xóa hết, gán lại từ Đội A được rồi.");
+  }
+
+  /* ---------- Gán đội ---------- */
+  async function createTeam() {
+    if (busy || !db) return;
+    const id1 = Number($("as1").value), id2 = Number($("as2").value);
+    if (!id1 || !id2) { toast("Chọn đủ 2 người đã nha.", "⚠️"); return; }
+    if (id1 === id2) { toast("Chọn 2 người khác nhau nha.", "⚠️"); return; }
+    const label = LABELS[teams.length];
+    const names = playerName(id1) + " & " + playerName(id2);
+    const ok = await askModal("Gán vào Đội " + label + "?", names + " sẽ là Đội " + label + ".", "Gán luôn", "Thôi");
+    if (!ok) return;
+    busy = true; $("asBtn").disabled = true;
+    const key = "team" + label;
+    quiet.add(key);
+    const { data, error } = await db.rpc("bt_create_team", { p_p1: id1, p_p2: id2 });
+    busy = false; $("asBtn").disabled = false;
+    if (error || !data) { quiet.delete(key); console.error(error); toast("Không gán được. Đã chạy file setup_giai_dau.sql chưa?", "⚠️"); return; }
+    if (!data.ok) { quiet.delete(key); toast(data.error, "⚠️"); return; }
+    toast("Đội " + data.label + ": " + data.name1 + " & " + data.name2, "✅");
+    fanfare();
+    startFx(data.complete ? 5000 : 1600);
+    $("as1").value = ""; $("as2").value = "";
+    await load();
+    quiet.delete(key);
+    if (data.complete && !reduce) $("fixturesSec").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  async function undoTeam() {
+    const last = teams[teams.length - 1];
+    if (!last) return;
+    const ok = await askModal("Gỡ Đội " + last.label + "?", duo(last) + " sẽ quay về danh sách chưa có đội." +
+      (games.length ? " Lịch thi đấu cũng tạm xóa, gán lại đủ 5 đội là có lại." : ""), "Gỡ đội", "Thôi");
+    if (!ok) return;
+    const { data, error } = await db.rpc("bt_undo_team");
     if (error || !data) { toast("Lỗi kết nối, thử lại nha.", "⚠️"); return; }
     if (!data.ok) { toast(data.error, "⚠️"); return; }
-    delete drafts[m.id];
-    toast(pa == null ? "Đã xóa tỉ số trận này." : "Đã lưu tỉ số.", "✅");
+    fxSig = ""; teamSig = ""; fxBuilt = false;
+    toast("Đã gỡ Đội " + data.label + ".", "✅");
+    await load();
+  }
+
+  /* ---------- Người chơi ---------- */
+  async function addPlayer() {
+    const inp = $("plIn");
+    const name = inp.value.trim().replace(/\s+/g, " ");
+    if (!name) { inp.focus(); return; }
+    $("plAdd").disabled = true;
+    const { data, error } = await db.rpc("bt_add_player", { p_name: name });
+    $("plAdd").disabled = false;
+    if (error || !data) { toast("Lỗi kết nối, thử lại nha.", "⚠️"); return; }
+    if (!data.ok) { toast(data.error, "⚠️"); return; }
+    inp.value = "";
+    newPlayers.add(data.id);
+    plSig = "";
+    await load();
+    inp.focus();
+  }
+
+  async function removePlayer(p) {
+    const ok = await askModal("Xóa " + p.name + "?", "Xóa khỏi danh sách người chơi.", "Xóa", "Thôi");
+    if (!ok) return;
+    const { data, error } = await db.rpc("bt_remove_player", { p_id: p.id });
+    if (error || !data) { toast("Lỗi kết nối, thử lại nha.", "⚠️"); return; }
+    if (!data.ok) { toast(data.error, "⚠️"); return; }
+    plSig = "";
     await load();
   }
 
   /* ---------- Bảng xếp hạng và bục nhận giải ---------- */
   function renderStandings() {
     const sec = $("standSec");
-    if (!matches.length) { sec.style.display = "none"; return; }
+    if (!games.length) { sec.style.display = "none"; return; }
     sec.style.display = "";
 
     const rows = standings();
-    const fin = isFinal();
     const fr = finalRank();
     const any = rows.some((r) => r.P > 0);
-    const sig = rows.map((r) => [r.id, r.P, r.Pts, r.GF, r.GA].join(":")).join("|") + "#" + fin + "#" + (fr ? fr.join(",") : "");
+    const done = groupG().length > 0 && groupLeft() === 0;
+    const sig = rows.map((r) => [r.id, r.P, r.W, r.PF, r.PA].join(":")).join("|") + "#" + (fr ? fr.join(",") : "") + "#" + teams.map(duo).join(",");
     if (sig === stSig) return;
     stSig = sig;
 
-    // Bục nhận giải chỉ hiện khi đã đánh xong tất cả các trận
     const pod = $("podiumBox");
     pod.innerHTML = "";
-    const order = fr || (fin ? rows.map((r) => r.id) : null);
-    if (order && order.length >= 3) {
-      const ptsOf = (id) => (rows.find((r) => r.id === id) || {}).Pts || 0;
+    if (fr) {
       const champ = document.createElement("p");
       champ.className = "champ";
-      champ.textContent = "Nhà vô địch: " + teamText(order[0]);
+      champ.textContent = "Nhà vô địch: " + teamText(fr[0]);
       const wrap = document.createElement("div");
       wrap.className = "podium";
       [1, 0, 2].forEach((k) => {
-        const id = order[k], t = team(id);
+        const t = teamById(fr[k]);
         const st = document.createElement("div");
         st.className = "pstep p" + (k + 1);
         if (k === 0) { const cr = document.createElement("div"); cr.className = "crown"; cr.textContent = "👑"; st.appendChild(cr); }
         const who = document.createElement("div"); who.className = "who";
-        who.textContent = t.label;
-        const sp = document.createElement("span"); sp.textContent = t.cap + " & " + t.mem;
+        who.textContent = t ? "Đội " + t.label : "?";
+        const sp = document.createElement("span"); sp.textContent = t ? duo(t) : "";
         who.appendChild(sp);
         const pts = document.createElement("div"); pts.className = "pts";
-        pts.textContent = fr ? ["Vô địch", "Hạng nhì", "Hạng ba"][k] : ptsOf(id) + " điểm";
+        pts.textContent = ["Vô địch", "Hạng nhì", "Hạng ba"][k];
         const blk = document.createElement("div"); blk.className = "blk"; blk.textContent = String(k + 1);
         st.append(who, pts, blk);
         wrap.appendChild(st);
@@ -1085,148 +985,28 @@
     const tb = $("tbody");
     tb.innerHTML = "";
     rows.forEach((r, i) => {
-      const t = team(r.id);
+      const t = teamById(r.id);
       const tr = document.createElement("tr");
-      tr.className = "row" + (any && i < 3 ? " r" + (i + 1) : "");
+      tr.className = "row" + (any && i < 3 ? " r" + (i + 1) : "") + (i === 3 && rows.length > 4 ? " cut" : "") + (done && i >= 4 ? " out" : "");
       tr.style.setProperty("--i", i);
-      const diff = r.GF - r.GA;
-      const cells = [
-        ["rk", String(i + 1)],
-        ["tm", null],
-        ["", String(r.P)],
-        ["", (diff > 0 ? "+" : "") + diff],
-        ["pt", String(r.Pts)],
-      ];
-      cells.forEach(([cls, text]) => {
-        const td = document.createElement("td");
-        if (cls) td.className = cls;
-        if (cls === "tm") {
-          const b = document.createElement("b"); b.textContent = t.label;
-          const sm = document.createElement("i"); sm.textContent = " · " + t.cap + " & " + t.mem;
-          td.append(b, sm);
-        } else td.textContent = text;
-        tr.appendChild(td);
-      });
+      const diff = r.PF - r.PA;
+      const td = (cls, text) => { const c = document.createElement("td"); if (cls) c.className = cls; if (text != null) c.textContent = text; return c; };
+      const tm = td("tm");
+      const b = document.createElement("b"); b.textContent = "Đội " + r.label;
+      const sm = document.createElement("i"); sm.textContent = t ? duo(t) : "";
+      tm.append(b, sm);
+      tr.append(td("rk", String(i + 1)), tm, td("", String(r.P)), td("pt", String(r.W)), td("", String(r.L)), td("", (diff > 0 ? "+" : "") + diff));
       tb.appendChild(tr);
     });
   }
 
-  let rosterSig = "", rosterBuilt = false;
-  const addDraft = { captain: "", member: "" };
-  const newRoster = new Set();
-
-  function renderRoster() {
-    const locked = pairs.length > 0;
-    const sig = captains.map((c) => c.id + ":" + c.name).join(",") + "|" +
-      members.map((m) => m.id + ":" + m.name).join(",") + "|" + locked;
-    $("rosterChip").textContent = (captains.length + members.length) + " người";
-    const uneven = captains.length !== members.length;
-    $("rosterWarn").hidden = !uneven;
-    $("rosterWarn").textContent = uneven
-      ? "Số đội trưởng (" + captains.length + ") và thành viên (" + members.length + ") phải bằng nhau." : "";
-    $("rosterLock").hidden = !locked;
-    if (sig === rosterSig) return;
-    rosterSig = sig;
-
-    const fill = (box, kind, title, list, colorOf) => {
-      box.innerHTML = "";
-      const h = document.createElement("h3");
-      h.innerHTML = "<b></b> · " + list.length;
-      h.querySelector("b").textContent = title;
-      const ul = document.createElement("ul");
-      list.forEach((x, i) => {
-        const li = document.createElement("li");
-        li.className = "rp" + (newRoster.has(kind + x.id) ? " new" : "");
-        const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = x.name;
-        li.append(avatar(kind === "captain" ? labelOf(x.id) : initial(x.name), colorOf(i)), nm);
-        if (kind === "captain") { const tg = document.createElement("span"); tg.className = "tag"; tg.textContent = teamName(x.id); li.appendChild(tg); }
-        if (!locked) {
-          const rm = document.createElement("button");
-          rm.className = "rm"; rm.textContent = "×"; rm.title = "Xóa " + x.name;
-          rm.setAttribute("aria-label", "Xóa " + x.name);
-          rm.onclick = () => removePerson(kind, x);
-          li.appendChild(rm);
-        }
-        ul.appendChild(li);
-      });
-      box.append(h, ul);
-      if (!locked) {
-        const row = document.createElement("div"); row.className = "radd";
-        const inp = document.createElement("input");
-        inp.type = "text"; inp.maxLength = 40; inp.autocomplete = "off";
-        inp.placeholder = kind === "captain" ? "Thêm đội trưởng" : "Thêm thành viên";
-        inp.value = addDraft[kind];
-        const b = document.createElement("button"); b.textContent = "Thêm";
-        inp.addEventListener("input", () => { addDraft[kind] = inp.value; });
-        const go = () => addPerson(kind, inp, b);
-        b.onclick = go;
-        inp.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
-        row.append(inp, b);
-        box.appendChild(row);
-      }
-    };
-    fill($("colCap"), "captain", "Đội trưởng", captains, (i) => "c" + (i % 4));
-    fill($("colMem"), "member", "Thành viên", members, () => "gold");
-    newRoster.clear();
-    rosterBuilt = true;
-  }
-
-  async function addPerson(kind, inp, btn) {
-    const name = inp.value.trim().replace(/\s+/g, " ");
-    if (!name) { inp.focus(); return; }
-    btn.disabled = true;
-    const { data, error } = await db.rpc("add_person", { p_kind: kind, p_name: name });
-    btn.disabled = false;
-    if (error || !data) { toast("Lỗi kết nối, thử lại nha.", "⚠️"); return; }
-    if (!data.ok) { toast(data.error, "⚠️"); return; }
-    addDraft[kind] = "";
-    newRoster.add(kind + data.id);
-    rosterSig = "";
-    await load();
-    const again = document.querySelector("#" + (kind === "captain" ? "colCap" : "colMem") + " .radd input");
-    if (again) again.focus();
-  }
-
-  async function removePerson(kind, x) {
-    const ok = await askModal("Xóa " + x.name + "?", kind === "captain" ? "Xóa khỏi danh sách đội trưởng." : "Xóa khỏi danh sách thành viên.", "Xóa", "Thôi");
-    if (!ok) return;
-    const { data, error } = await db.rpc("remove_person", { p_kind: kind, p_id: x.id });
-    if (error || !data) { toast("Lỗi kết nối, thử lại nha.", "⚠️"); return; }
-    if (!data.ok) { toast(data.error, "⚠️"); return; }
-    rosterSig = "";
-    await load();
-  }
-
   function render() {
-    renderWindow();
-    renderRoster();
-    renderBoard();
+    renderStatus();
+    renderPlayers();
+    renderTeams();
     renderFixtures();
     renderAdmin();
     renderStandings();
-    updateButton();
-  }
-
-  function showMsg(text, kind) {
-    const el = $("msg");
-    el.textContent = text;
-    el.className = "msg" + (kind ? " " + kind : "");
-  }
-
-  function updateButton() {
-    const typed = $("name").value;
-    const cap = matchCaptain(typed);
-    const st = windowState();
-    $("drawBtn").disabled = !(loaded && typed.trim() && st === "open" && !drawing && !(cap && hasDrawn(cap.id)));
-
-    const hint = $("hint");
-    if (cap && !hasDrawn(cap.id)) { hint.textContent = "Chào " + cap.name + "! Sẵn sàng thì bấm bốc nha."; hint.className = "hint ok"; }
-    else { hint.textContent = DEFAULT_HINT; hint.className = "hint"; }
-
-    if (cap && hasDrawn(cap.id) && !drawing) {
-      const pair = pairs.find((p) => p.captain_id === cap.id);
-      showMsg(cap.name + " bốc rồi nha, partner là " + memberName(pair.member_id) + ". Hết cơ hội, chịu thôi!", "ok");
-    }
   }
 
   function toast(text, icon) {
@@ -1236,7 +1016,7 @@
     setTimeout(() => { t.classList.add("out"); setTimeout(() => t.remove(), 400); }, 4800);
   }
 
-  /* ---------- Âm thanh nhỏ cho có không khí ---------- */
+  /* ---------- Âm thanh nhỏ ---------- */
   let ac;
   function tone(freq, dur, vol, type, when) {
     try {
@@ -1315,13 +1095,8 @@
     burst(W / 2, H * 0.35);
     if (!raf) raf = requestAnimationFrame(frame);
   }
-  function stopFx() { fxOn = false; parts = []; }
 
-  /* ---------- Hỏi lại trước khi bốc ---------- */
-  function askConfirm(cap) {
-    return askModal(cap.name + " đã sẵn sàng chọn partner cùi bắp của mình chưa?",
-      "Chỉ bốc một lần, bấm là hết đường lui.", "Sẵn sàng, bốc luôn!", "Khoan, cho em hít thở cái");
-  }
+  /* ---------- Hộp thoại xác nhận ---------- */
   function askModal(title, text, yes, no) {
     return new Promise((resolve) => {
       $("cfTitle").textContent = title;
@@ -1344,107 +1119,11 @@
     });
   }
 
-  function closeStage() {
-    $("stage").classList.remove("show", "flash");
-    document.body.style.overflow = "";
-    stopFx();
-  }
-
-  /* ---------- Màn bốc thăm ---------- */
-  async function runDraw(typed, cap) {
-    const stage = $("stage"), nameEl = $("stName"), big = $("stBig"), line = $("stLine"), ask = $("stAsk");
-    ownCaptainId = cap.id;
-    nameEl.textContent = ""; nameEl.className = "name";
-    big.textContent = ""; line.textContent = "";
-    ask.classList.remove("show");
-    stage.classList.add("show");
-    if (!reduce) stage.classList.add("flash");
-    document.body.style.overflow = "hidden";
-
-    // Gọi server ngay, kết quả đã được chốt dù màn hình còn đang đếm ngược
-    const rpc = db.rpc("draw_partner", { p_name: typed });
-
-    const quips = { 3: "Đang xào bài cho công bằng…", 2: "Đang xin ý kiến ông trời…", 1: "Run chưa anh?" };
-    for (const n of [3, 2, 1]) {
-      big.textContent = n; line.textContent = quips[n];
-      big.classList.remove("pop"); void big.offsetWidth; big.classList.add("pop");
-      tone(260 + (3 - n) * 90, 0.14, 0.06);
-      await sleep(950);
-    }
-    big.textContent = "";
-
-    let res = null;
-    try { const r = await rpc; res = r.error ? null : r.data; } catch (e) { res = null; }
-    if (!res || !res.ok) {
-      closeStage();
-      drawing = false; ownCaptainId = null;
-      showMsg(res ? res.error : "Có lỗi kết nối. Kiểm tra mạng rồi thử lại nha.", "err");
-      await load();
-      return;
-    }
-
-    // Quay tên, chậm dần rồi dừng đúng người được chọn
-    line.textContent = "Partner định mệnh của " + res.captain_name + " (" + teamName(cap.id) + ") là…";
-    const pool = members.map((m) => m.name);
-    let i = Math.floor(Math.random() * Math.max(pool.length, 1)), delay = 70;
-    while (pool.length && delay < 480) {
-      nameEl.textContent = pool[i++ % pool.length];
-      tone(480 + (i % 4) * 90, 0.05, 0.04);
-      await sleep(delay);
-      delay *= 1.11;
-    }
-    nameEl.textContent = res.member_name;
-    nameEl.classList.add("done");
-    line.textContent = "Xin chia buồn cùng " + res.captain_name + "!" + " Đen thế";
-    fanfare();
-    startFx(8000);
-    if (!reduce) setTimeout(() => $("stage").classList.remove("flash"), 8000);
-
-    await sleep(reduce ? 300 : 2200);
-    $("stAskText").textContent = res.captain_name + " ơi, anh có hối hận không?";
-    ask.classList.add("show");
-    $("stBtn").focus();
-    await new Promise((resolve) => { $("stBtn").onclick = resolve; });
-
-    closeStage();
-    drawing = false;
-    showMsg(res.complete
-      ? "Đủ cặp rồi! Trận đã được chia, xem lịch thi đấu bên dưới nha."
-      : "Xong rồi nha, không đổi được nữa đâu. Chịu khó thương nhau đi!", "ok");
-    await load();
-    if (!reduce) {
-      const target = matches.length ? $("fixturesSec") : $("board");
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }
-
-  async function onDraw() {
-    const typed = $("name").value.trim();
-    if (!typed || drawing) return;
-    const cap = matchCaptain(typed);
-    if (!cap) {
-      showMsg("Tên chưa đúng rồi anh ơi, gõ lại đúng tên đội trưởng nha.", "err");
-      return;
-    }
-    if (hasDrawn(cap.id)) return;
-
-    drawing = true; updateButton();
-    const ok = await askConfirm(cap);
-    if (!ok) {
-      drawing = false; updateButton();
-      showMsg("Ok, cứ hít thở cho đã rồi quay lại bấm nha.", "");
-      return;
-    }
-    await runDraw(typed, cap);
-  }
-
   /* ---------- Sự kiện ---------- */
-  $("name").addEventListener("input", () => { showMsg(""); updateButton(); });
-  $("name").addEventListener("keydown", (e) => { if (e.key === "Enter") onDraw(); });
-  $("drawBtn").addEventListener("click", onDraw);
-  $("asBtn").addEventListener("click", assignPartner);
+  $("plAdd").addEventListener("click", addPlayer);
+  $("plIn").addEventListener("keydown", (e) => { if (e.key === "Enter") addPlayer(); });
+  $("asBtn").addEventListener("click", createTeam);
 
-  // Ánh sáng chạy theo con trỏ trên thẻ kính
   document.querySelectorAll(".glass").forEach((el) => {
     el.addEventListener("pointermove", (e) => {
       const r = el.getBoundingClientRect();
@@ -1453,19 +1132,9 @@
     });
   });
 
-  // Đồng hồ đếm ngược chạy mỗi giây, mở khóa nút khi đến giờ
-  setInterval(() => {
-    renderWindow();
-    if (!loaded) return;
-    const st = windowState();
-    if (st !== lastState) { lastState = st; updateButton(); }
-  }, 1000);
-
-  // Gộp nhiều sự kiện realtime liên tiếp thành một lần tải
   let loadTimer = 0;
   const scheduleLoad = () => { clearTimeout(loadTimer); loadTimer = setTimeout(load, 250); };
 
-  // Nạp thư viện Supabase: thử jsdelivr trước, hỏng thì thử unpkg
   function loadScript(src) {
     return new Promise((resolve) => {
       const s = document.createElement("script");
@@ -1475,27 +1144,26 @@
   }
 
   async function start() {
-    updateButton();
-    renderWindow();
+    renderStatus();
+    renderFixtures();
     if (!window.supabase) await loadScript("https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js");
     if (!window.supabase) {
       loadErr = "Không tải được thư viện kết nối. Kiểm tra mạng hoặc tắt chặn quảng cáo rồi tải lại trang.";
-      renderWindow();
+      renderStatus();
       return;
     }
     db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     load();
-    db.channel("live-changes")
-      .on("postgres_changes", { event: "*", schema: "public", table: "pairs" }, scheduleLoad)
-      .on("postgres_changes", { event: "*", schema: "public", table: "matches" }, scheduleLoad)
-      .on("postgres_changes", { event: "*", schema: "public", table: "captains" }, scheduleLoad)
-      .on("postgres_changes", { event: "*", schema: "public", table: "members" }, scheduleLoad)
+    db.channel("giai-dau")
+      .on("postgres_changes", { event: "*", schema: "public", table: "players" }, scheduleLoad)
+      .on("postgres_changes", { event: "*", schema: "public", table: "teams" }, scheduleLoad)
+      .on("postgres_changes", { event: "*", schema: "public", table: "games" }, scheduleLoad)
       .subscribe((status) => {
         const on = status === "SUBSCRIBED";
         $("live").classList.toggle("on", on);
         $("liveTxt").textContent = on ? "Trực tiếp" : "Tự làm mới";
       });
-    setInterval(() => { if (!drawing) load(); }, 8000);
+    setInterval(load, 8000);
   }
   start();
 </script>
